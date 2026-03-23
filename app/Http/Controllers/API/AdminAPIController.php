@@ -19,23 +19,18 @@ class AdminAPIController extends Controller
     {
         $user = $request->user();
         
-        // Check if user is admin
-        if (!$user || !$user->role_id) {
-            return response()->json(['message' => 'Forbidden'], 403);
-        }
-        
-        $role = \App\Models\Role::find($user->role_id);
-        if (!$role || $user->role_name !== 'admin') {
+        // Check if user has admin permission
+        if (!$user || (!$user->isAdmin() && !$user->hasPermission('admin.access'))) {
             return response()->json(['message' => 'Forbidden'], 403);
         }
         
         $stats = [
             'total_users' => User::count(),
-            'total_students' => User::where('role_id', function($query) {
-                $query->select('id')->from('roles')->where('name', 'student');
+            'total_students' => User::whereHas('roles', function($query) {
+                $query->where('slug', 'student');
             })->count(),
-            'total_instructors' => User::where('role_id', function($query) {
-                $query->select('id')->from('roles')->where('name', 'instructor');
+            'total_instructors' => User::whereHas('roles', function($query) {
+                $query->where('slug', 'instructor');
             })->count(),
             'total_courses' => Course::count(),
             'published_courses' => Course::where('is_published', true)->count(),

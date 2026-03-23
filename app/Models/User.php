@@ -119,6 +119,16 @@ class User extends Authenticatable
         return $this->hasMany(Refund::class);
     }
 
+    public function wallets()
+    {
+        return $this->hasMany(Wallet::class);
+    }
+
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class);
+    }
+
     // Role methods
     public function hasRole($role)
     {
@@ -141,6 +151,54 @@ class User extends Authenticatable
     public function isStudent()
     {
         return $this->hasRole('student');
+    }
+
+    public function hasAnyRole(...$roles)
+    {
+        $roles = collect($roles)->flatten();
+        return $this->roles()->whereIn('slug', $roles)->exists();
+    }
+
+    public function hasAllRoles($roles)
+    {
+        $roles = (array) $roles;
+        foreach ($roles as $role) {
+            if (!$this->hasRole($role)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public function hasPermission($permission)
+    {
+        // Check direct permissions
+        if ($this->permissions()->where('slug', $permission)->exists()) {
+            return true;
+        }
+
+        // Check permissions via roles
+        return $this->getPermissionsViaRoles()->contains('slug', $permission);
+    }
+
+    public function getPermissionsViaRoles()
+    {
+        return $this->roles()->with('permissions')->get()
+            ->pluck('permissions')->flatten()->unique('id');
+    }
+
+    public function getRoleNameAttribute()
+    {
+        $roleHierarchy = ['super_admin', 'admin', 'instructor', 'student'];
+        $userRoles = $this->roles()->pluck('slug')->toArray();
+
+        foreach ($roleHierarchy as $role) {
+            if (in_array($role, $userRoles)) {
+                return str_replace('_', ' ', $role) === 'super admin' ? 'admin' : $role;
+            }
+        }
+
+        return $this->role?->slug;
     }
 
     public function getProgressStats()

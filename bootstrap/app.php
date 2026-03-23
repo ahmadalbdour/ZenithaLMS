@@ -30,6 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
             // Tenant routes (with tenancy middleware)
             Route::middleware('web')
                 ->group(base_path('routes/tenant.php'));
+
+            // Additional API-prefixed routes
+            Route::prefix('api')
+                ->middleware('api')
+                ->group(base_path('routes/payments.php'));
         },
         health: '/up',
     )
@@ -67,15 +72,16 @@ return Application::configure(basePath: dirname(__DIR__))
         
         // Apply feature check before authentication for API
         $middleware->group('api', [
+            \App\Http\Middleware\EnsureInstalled::class,
             \App\Http\Middleware\EnsureFeatureEnabled::class,
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            \Illuminate\Auth\Middleware\Authenticate::class,
             \Illuminate\Routing\Middleware\ThrottleRequests::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            // NOTE: Authentication middleware should be applied per-route, not globally
         ]);
         
         // We'll apply caching selectively in the routes file

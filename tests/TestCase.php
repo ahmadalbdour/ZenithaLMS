@@ -8,36 +8,75 @@ use Illuminate\Support\Facades\Artisan;
 
 abstract class TestCase extends BaseTestCase
 {
-    use CreatesApplication, RefreshDatabase;
-    
+    use CreatesApplication;
+
     protected function setUp(): void
     {
         parent::setUp();
         
+        // Mark as installed for all tests to avoid redirects to /install
+        $data = ['installed_at' => now()->toISOString(), 'app_version' => '1.0.0'];
+        $path = storage_path('app/installed.json');
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname($path));
+        \Illuminate\Support\Facades\File::put($path, json_encode($data));
+
         // Disable CSRF protection for all tests to prevent 419 errors
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
-        
-        // For tests, we need to run tenant migrations on the default test connection
-        // since we're using in-memory database
-        $this->runTenantMigrationsForTests();
-        
-        // Run the test roles seeder to ensure all roles exist with proper display_name
-        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\TestRolesSeeder']);
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class);
+
+        $this->refreshTestDatabase();
     }
-    
+
     /**
-     * Run tenant migrations in test environment.
-     * Tests use in-memory database, so we run tenant migrations directly.
+     * Override RefreshDatabase's behavior to handle multiple connections.
      */
-    protected function runTenantMigrationsForTests(): void
+    protected function refreshTestDatabase()
     {
-        // Check if tenant migrations have already been run in this test
-        if (!property_exists($this, 'tenantMigrationsRun') || !$this->tenantMigrationsRun) {
-            Artisan::call('migrate', [
-                '--path' => 'database/migrations/tenant',
-                '--realpath' => true,
-            ]);
-            $this->tenantMigrationsRun = true;
+        // Create test database files if they don't exist
+        $centralDbPath = storage_path('test_central.sqlite');
+        $tenantDbPath = storage_path('test_tenant.sqlite');
+        
+        if (!file_exists($centralDbPath)) {
+            touch($centralDbPath);
         }
+        if (!file_exists($tenantDbPath)) {
+            touch($tenantDbPath);
+        }
+
+        // Run central migrations first
+        $this->artisan('migrate:fresh', [
+            '--database' => 'central',
+            '--path' => 'database/migrations',
+            '--realpath' => false,
+        ]);
+
+        // Run tenant migrations on default connection (sqlite)
+        $this->artisan('migrate:fresh', [
+            '--database' => 'sqlite',
+            '--path' => 'database/migrations/tenant',
+            '--realpath' => false,
+        ]);
+
+        // Seed roles and permissions
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\TestRolesSeeder']);
+
+        $this->beginDatabaseTransaction();
+    }
+
+    /**
+     * Begin a database transaction on all connections.
+     */
+    protected function beginDatabaseTransaction()
+    {
+        $database = $this->app->make('db');
+
+        foreach (['central', 'sqlite'] as $connection) {
+            $database->connection($connection)->beginTransaction();
+        }
+
+        $this->beforeApplicationDestroyed(function () use ($database) {
+            foreach (['central', 'sqlite'] as $connection) {
+                $database->connection($connection)->rollBack();
+            }
+        });
     }
 }

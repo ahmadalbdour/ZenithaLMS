@@ -120,4 +120,29 @@ class AuthController extends Controller
             ]
         ]);
     }
+
+    /**
+     * Mark notification as read
+     */
+    public function markAsRead(Request $request, $id)
+    {
+        $user = $request->user();
+        
+        // Find the notification belonging to the user
+        $notification = $user->notifications()->find($id);
+        
+        if (!$notification) {
+            return response()->json([
+                'message' => 'Notification not found'
+            ], 404);
+        }
+        
+        // Mark as read
+        $notification->markAsRead();
+        
+        return response()->json([
+            'message' => 'Notification marked as read',
+            'notification' => $notification
+        ]);
+    }
 }

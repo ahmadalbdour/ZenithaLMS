@@ -23,8 +23,8 @@ class Ebook extends Model
         'file_size',
         'price',
         'is_free',
-        'is_downloadable',
         'status',
+        'is_featured',
         'download_count',
         'metadata',
         'ai_tags',
@@ -32,7 +32,7 @@ class Ebook extends Model
 
     protected $casts = [
         'is_free' => 'boolean',
-        'is_downloadable' => 'boolean',
+        'is_featured' => 'boolean',
         'download_count' => 'integer',
         'price' => 'decimal:2',
         'metadata' => 'array',

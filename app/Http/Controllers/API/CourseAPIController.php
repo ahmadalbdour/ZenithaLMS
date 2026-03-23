@@ -138,7 +138,7 @@ class CourseAPIController extends Controller
     /**
      * Get user's enrolled courses
      */
-    public function myCourses(Request $request): JsonResponse
+    public function userCourses(Request $request): JsonResponse
     {
         $user = $request->user();
         $filters = $request->only(['status']);

@@ -25,7 +25,7 @@ class AdminMiddleware
         // Check if user has admin-level role or permission
         $user = Auth::user();
         
-        // Debug: Check user roles and permissions
+        // Check if user has admin-level role or permission
         $isAdmin = $user->isAdmin();
         $hasPermission = $user->hasPermission('admin.access');
         
