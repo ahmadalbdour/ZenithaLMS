@@ -8,11 +8,9 @@ use App\Models\User;
 use App\Models\Category;
 use App\Models\Ebook;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class EbookUploadSecurityTest extends TestCase
 {
-    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -31,7 +29,7 @@ class EbookUploadSecurityTest extends TestCase
     protected function createInstructorUser(): User
     {
         $instructor = User::factory()->create();
-        $instructorRole = \App\Models\Role::where('name', 'instructor')->first();
+        $instructorRole = \App\Models\Role::where('slug', 'instructor')->first();
         $instructor->role_id = $instructorRole->id;
         $instructor->save();
         return $instructor;

@@ -4,12 +4,10 @@ namespace Tests\Unit;
 
 use App\Models\Setting;
 use App\Services\SettingService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SettingServiceTest extends TestCase
 {
-    use RefreshDatabase;
 
     private SettingService $service;
 

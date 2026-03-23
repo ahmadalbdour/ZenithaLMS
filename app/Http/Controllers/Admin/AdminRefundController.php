@@ -43,7 +43,7 @@ class AdminRefundController extends Controller
             'total_requests' => Refund::count(),
             'pending_requests' => Refund::where('status', 'pending')->count(),
             'approved_requests' => Refund::where('status', 'approved')->count(),
-            'rejected_requests' => Refund::where('status', 'rejected')->count',
+            'rejected_requests' => Refund::where('status', 'rejected')->count(),
             'processing_requests' => Refund::where('status', 'processing')->count(),
             'completed_requests' => Refund::where('status', 'completed')->count(),
             'total_amount_refunded' => Refund::where('status', 'completed')->sum('refund_amount'),
@@ -53,26 +53,26 @@ class AdminRefundController extends Controller
                 'course' => Refund::where('refundable_type', 'course')->count(),
                 'subscription' => Refund::where('refundable_type', 'subscription')->count(),
                 'stuff' => Refund::where('refundable_type', 'stuff')->count(),
-                'marketplace' => Refund->where('refundable_type', 'marketplace')->count(),
-                'pagebuilder' => Refund->where('refundable_type', 'pagebuilder')->count(),
-                'certificate' => Refund->where('refundable_type', 'certificate')->count(),
+                'marketplace' => Refund::where('refundable_type', 'marketplace')->count(),
+                'pagebuilder' => Refund::where('refundable_type', 'pagebuilder')->count(),
+                'certificate' => Refund::where('refundable_type', 'certificate')->count(),
             ],
             'by_status' => [
                 'pending' => Refund::where('status', 'pending')->count(),
                 'processing' => Refund::where('status', 'processing')->count(),
                 'approved' => Refund::where('status', 'approved')->count(),
-                'rejected' => Refund->where('status', 'rejected')->count(),
-                'completed' => Refund->where('status', 'completed')->count(),
+                'rejected' => Refund::where('status', 'rejected')->count(),
+                'completed' => Refund::where('status', 'completed')->count(),
             ],
             'by_reason' => [
                 'not_satisfied' => Refund::where('reason', 'not_satisfied')->count(),
                 'technical_issue' => Refund::where('reason', 'technical_issue')->count(),
-                'duplicate_purchase' => Refund->where('reason', 'duplicate_purchase')->count(),
-                'accidental_purchase' => Refund->where('reason', 'accidental_purchase')->count(),
-                'course_cancelled' => Refund->where('reason', 'course_cancelled')->count(),
-                'subscription_cancelled' => Refund->where('reason', 'subscription_cancelled')->count(),
-                'product_not_as_described' => Refund->where('reason', 'product_not_as_described')->count(),
-                'other' => Refund->where('reason', 'other')->count(),
+                'duplicate_purchase' => Refund::where('reason', 'duplicate_purchase')->count(),
+                'accidental_purchase' => Refund::where('reason', 'accidental_purchase')->count(),
+                'course_cancelled' => Refund::where('reason', 'course_cancelled')->count(),
+                'subscription_cancelled' => Refund::where('reason', 'subscription_cancelled')->count(),
+                'product_not_as_described' => Refund::where('reason', 'product_not_as_described')->count(),
+                'other' => Refund::where('reason', 'other')->count(),
             ],
         ];
 
@@ -818,31 +818,32 @@ class AdminRefundController extends Controller
     {
         $user = $refund->user;
         $refundable = $refund->refundable;
+        $itemTitle = $refundable->title ?? 'item';
 
         switch ($type) {
             case 'created':
                 $subject = 'Refund Request Created';
-                $message = "Your refund request #{$refund->refund_number} for {$refundable->title ?? 'item'} has been created and is now being reviewed.";
+                $message = "Your refund request #{$refund->refund_number} for {$itemTitle} has been created and is now being reviewed.";
                 break;
             case 'approved':
                 $subject = 'Refund Request Approved';
-                $message = "Your refund request #{$refund->refund_number} for {$refundable->title ?? 'item'} has been approved. Refund of \${$refund->refund_amount} will be processed within 5-7 business days.";
+                $message = "Your refund request #{$refund->refund_number} for {$itemTitle} has been approved. Refund of \${$refund->refund_amount} will be processed within 5-7 business days.";
                 break;
             case 'rejected':
                 $subject = 'Refund Request Rejected';
-                $message = "Your refund request #{$refund->refund_number} for {$refundable->title ?? 'item'} has been rejected. Reason: {$refund->processor_notes}";
+                $message = "Your refund request #{$refund->refund_number} for {$itemTitle} has been rejected. Reason: {$refund->processor_notes}";
                 break;
             case 'completed':
                 $subject = 'Refund Completed';
-                $message = "Your refund request #{$refund->refund_number} for {$refundable->title ?? 'item'} has been completed. Refund of \${$refund->refund_amount} has been processed.";
+                $message = "Your refund request #{$refund->refund_number} for {$itemTitle} has been completed. Refund of \${$refund->refund_amount} has been processed.";
                 break;
             case 'cancelled':
                 $subject = 'Refund Request Cancelled';
-                $message = "Your refund request #{$refund->refund_number} for {$refundable->title ?? 'item'} has been cancelled.";
+                $message = "Your refund request #{$refund->refund_number} for {$itemTitle} has been cancelled.";
                 break;
             case 'vendor_notification':
                 $subject = 'New Refund Request';
-                $message = "A new refund request #{$refund->refund_number} has been created for {$refundable->title ?? 'item'} by {$user->name}.";
+                $message = "A new refund request #{$refund->refund_number} has been created for {$itemTitle} by {$user->name}.";
                 break;
             default:
                 $subject = 'Refund Request Update';
@@ -916,10 +917,10 @@ class AdminRefundController extends Controller
             case 'week':
                 $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
                 break;
-            'month':
+            case 'month':
                 $query->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year());
                 break;
-            'year':
+            case 'year':
                 $query->whereYear('created_at', now()->year());
                 break;
         }

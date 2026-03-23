@@ -33,6 +33,11 @@ Route::prefix('ebooks')->name('zenithalms.ebooks.')->group(function () {
 // ZenithaLMS: Blog Routes (Public Blog)
 Route::prefix('blog')->name('zenithalms.blog.')->group(function () {
     Route::get('/', [ZenithaLmsBlogController::class, 'index'])->name('index');
+    Route::get('/create', [ZenithaLmsBlogController::class, 'create'])->name('create')->middleware('auth');
+    Route::post('/', [ZenithaLmsBlogController::class, 'store'])->name('store')->middleware('auth');
+    Route::get('/{blog}/edit', [ZenithaLmsBlogController::class, 'edit'])->name('edit')->middleware('auth');
+    Route::put('/{blog}', [ZenithaLmsBlogController::class, 'update'])->name('update')->middleware('auth');
+    Route::delete('/{blog}', [ZenithaLmsBlogController::class, 'destroy'])->name('destroy')->middleware('auth');
     Route::get('/{slug}', [ZenithaLmsBlogController::class, 'show'])->name('show');
 });
 

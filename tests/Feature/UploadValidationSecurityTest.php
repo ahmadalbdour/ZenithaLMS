@@ -7,11 +7,9 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Models\Category;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class UploadValidationSecurityTest extends TestCase
 {
-    use RefreshDatabase;
 
     protected function setUp(): void
     {

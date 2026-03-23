@@ -38,7 +38,7 @@ Route::prefix('dashboard')->name('zenithalms.tenant.dashboard.')->middleware('au
             'current_courses' => $user->enrolledCourses()->take(4)->get(),
         ];
         return view('zenithalms.dashboard.student', compact('user', 'stats'));
-    })->name('student')->middleware('role:student');
+    })->name('student')->middleware('role:student|admin');
 
     Route::get('/instructor', function () {
         $user = auth()->user();
@@ -46,11 +46,11 @@ Route::prefix('dashboard')->name('zenithalms.tenant.dashboard.')->middleware('au
             'total_courses' => $user->courses()->count(),
             'active_courses' => $user->courses()->where('is_published', true)->count(),
             'total_students' => $user->courses()->withCount('enrollments')->get()->sum('enrollments_count'),
-            'total_revenue' => 0, // TODO: Calculate from payments
+            'total_revenue' => \App\Models\Payment::whereIn('course_id', $user->courses()->pluck('id'))->completed()->sum('amount'),
             'recent_courses' => $user->courses()->latest()->take(4)->get(),
         ];
         return view('zenithalms.dashboard.instructor', compact('user', 'stats'));
-    })->name('instructor')->middleware('role:instructor');
+    })->name('instructor')->middleware('role:instructor|admin');
 
     Route::get('/admin', function () {
         return view('zenithalms.dashboard.admin');
@@ -65,7 +65,7 @@ Route::prefix('dashboard')->name('zenithalms.tenant.dashboard.')->middleware('au
             'total_students' => $user->organization->courses()->withCount('enrollments')->get()->sum('enrollments_count'),
         ];
         return view('zenithalms.dashboard.organization', compact('user', 'stats'));
-    })->name('organization')->middleware('role:organization');
+    })->name('organization')->middleware('role:organization|admin');
 });
 
 // ZenithaLMS: Payment Routes (Tenant-Specific)

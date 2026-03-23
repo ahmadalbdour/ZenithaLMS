@@ -125,7 +125,7 @@ class CategorySeeder extends Seeder
         // Create parent categories first
         $createdCategories = [];
         foreach ($parentCategories as $category) {
-            $createdCategory = Category::create($category);
+            $createdCategory = Category::updateOrCreate(['slug' => $category['slug']], $category);
             $createdCategories[$createdCategory->slug] = $createdCategory;
         }
 
@@ -175,7 +175,7 @@ class CategorySeeder extends Seeder
 
         // Create subcategories
         foreach ($subcategories as $subcategory) {
-            Category::create($subcategory);
+            Category::updateOrCreate(['slug' => $subcategory['slug']], $subcategory);
         }
     }
 }

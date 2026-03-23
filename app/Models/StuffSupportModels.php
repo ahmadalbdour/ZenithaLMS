@@ -384,9 +384,9 @@ class StuffAnalytics extends Model
             'searches' => $analytics->where('type', 'search')->count(),
             'revenue' => $analytics->where('type', 'purchase')->sum('amount'),
             'unique_users' => $analytics->whereNotNull('user_id')->pluck('user_id')->unique()->count(),
-            'conversion_rate' => $this->calculateConversionRate($analytics),
+            'conversion_rate' => self::calculateConversionRate($analytics),
             'top_sources' => $analytics->groupBy('source')->map->count()->sortDesc()->take(5),
-            'daily_stats' => $this->getDailyStats($stuffId, $dateRange),
+            'daily_stats' => self::getDailyStats($stuffId, $dateRange),
         ];
     }
 

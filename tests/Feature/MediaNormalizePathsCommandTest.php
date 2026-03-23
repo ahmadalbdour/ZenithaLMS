@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
@@ -13,7 +12,6 @@ use App\Models\Category;
 
 class MediaNormalizePathsCommandTest extends TestCase
 {
-    use RefreshDatabase;
 
     protected function setUp(): void
     {

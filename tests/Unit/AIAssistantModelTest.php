@@ -9,7 +9,6 @@ use Tests\TestCase;
 
 class AIAssistantModelTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_ai_assistant_can_be_created()
     {

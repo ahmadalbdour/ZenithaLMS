@@ -27,8 +27,6 @@ class EbookFactory extends Factory
             'is_free' => $this->faker->boolean(20),
             'status' => 'published',
             'download_count' => 0,
-            'rating' => 0,
-            'reviews_count' => 0,
         ];
     }
 }

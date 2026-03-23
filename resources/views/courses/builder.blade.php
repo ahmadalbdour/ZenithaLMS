@@ -56,7 +56,7 @@
                                    value="{{ $item['title'] }}" 
                                    class="item-title" 
                                    placeholder="{{ $item['type'] === 'lesson' ? 'Lesson title' : 'Quiz title' }}"
-                                   onchange="updateItem({{ $item['id'] }, '{{ $item['type'] }}')">
+                                   onchange="updateItem({{ $item['id'] }}, '{{ $item['type'] }}')">
                             <div class="item-meta">
                                 @if($item['type'] === 'lesson')
                                     @if($item['duration_minutes'])
@@ -72,10 +72,10 @@
                             </div>
                         </div>
                         <div class="item-actions">
-                            <button class="btn btn-sm btn-outline" onclick="editItem({{ $item['id'] }, '{{ $item['type'] }}')">
+                            <button class="btn btn-sm btn-outline" onclick="editItem({{ $item['id'] }}, '{{ $item['type'] }}')">
                                 <i class="material-icons">edit</i>
                             </button>
-                            <button class="btn btn-sm btn-outline" onclick="deleteItem({{ $item['id'] }, '{{ $item['type'] }}')">
+                            <button class="btn btn-sm btn-outline" onclick="deleteItem({{ $item['id'] }}, '{{ $item['type'] }}')">
                                 <i class="material-icons">delete</i>
                             </button>
                         </div>

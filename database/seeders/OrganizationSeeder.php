@@ -107,7 +107,7 @@ class OrganizationSeeder extends Seeder
         ];
 
         foreach ($organizations as $org) {
-            Organization::create($org);
+            Organization::updateOrCreate(['slug' => $org['slug']], $org);
         }
     }
 }

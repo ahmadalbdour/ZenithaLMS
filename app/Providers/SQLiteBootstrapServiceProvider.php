@@ -21,23 +21,39 @@ class SQLiteBootstrapServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Only handle SQLite database
-        if (config('database.default') !== 'sqlite') {
-            return;
-        }
+        $connections = config('database.connections', []);
 
-        $databasePath = config('database.connections.sqlite.database');
-        
-        // Ensure database directory exists
-        $databaseDir = dirname($databasePath);
-        if (!is_dir($databaseDir)) {
-            mkdir($databaseDir, 0755, true);
-        }
-        
-        // Create empty SQLite file if it doesn't exist
-        if (!file_exists($databasePath)) {
-            touch($databasePath);
-            chmod($databasePath, 0644);
+        foreach ($connections as $name => $config) {
+            if (($config['driver'] ?? '') !== 'sqlite') {
+                continue;
+            }
+
+            $databasePath = $config['database'] ?? '';
+            
+            if (empty($databasePath) || $databasePath === ':memory:') {
+                continue;
+            }
+
+            // If path is relative, make it absolute from base_path
+            $isAbsolute = str_starts_with($databasePath, '/') || 
+                          str_starts_with($databasePath, '\\') || 
+                          (strlen($databasePath) > 1 && $databasePath[1] === ':');
+
+            if (!$isAbsolute) {
+                $databasePath = base_path($databasePath);
+            }
+
+            // Ensure database directory exists
+            $databaseDir = dirname($databasePath);
+            if (!File::isDirectory($databaseDir)) {
+                File::makeDirectory($databaseDir, 0755, true);
+            }
+            
+            // Create empty SQLite file if it doesn't exist
+            if (!File::exists($databasePath)) {
+                File::put($databasePath, '');
+                chmod($databasePath, 0644);
+            }
         }
     }
 }

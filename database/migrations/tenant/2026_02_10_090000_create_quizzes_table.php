@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('difficulty_level');
             $table->text('instructions')->nullable();
             $table->json('settings')->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamps();
             
             $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');

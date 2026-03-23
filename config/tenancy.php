@@ -103,7 +103,7 @@ return [
 
         'suffix_storage_path' => true,
 
-        'asset_helper_tenancy' => true,
+        'asset_helper_tenancy' => false, // Disable for single-domain: assets load from main domain, not tenant hostname
     ],
 
     /**

@@ -10,15 +10,70 @@ class InstallerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function shouldCreateDefaultTenant(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Override to prevent database transactions because we need to run migrations 
+     * inside the controller which will cause a "database is locked" error in SQLite.
+     * We clean up the database manually instead.
+     */
+    public function beginDatabaseTransaction()
+    {
+        // Do nothing
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Reset installation state for testing
-        InstallState::reset();
+        // Start with a clean slate
+        \App\Support\Install\InstallState::reset();
+        
+        // Ensure no default tenant exists
+        try {
+            if (\Illuminate\Support\Facades\Schema::connection('central')->hasTable('tenants')) {
+                \Illuminate\Support\Facades\DB::connection('central')->table('tenants')->where('id', 'default')->delete();
+            }
+        } catch (\Exception $e) {}
+
+        // Delete any leftover tenant SQLite DB
+        $tenantDbPath = database_path('tenant_default');
+        if (file_exists($tenantDbPath)) {
+            try {
+                if (function_exists('tenancy')) {
+                    tenancy()->end();
+                }
+                \Illuminate\Support\Facades\DB::purge('tenant');
+                \Illuminate\Support\Facades\DB::disconnect('tenant');
+            } catch (\Exception $e) {}
+            
+            @unlink($tenantDbPath);
+        }
 
         // Ensure we're testing with a clean state
-        $this->assertFalse(InstallState::isInstalled());
+        $this->assertFalse(\App\Support\Install\InstallState::isInstalled());
+    }
+
+    protected function tearDown(): void
+    {
+        // Delete tenant SQLite DB
+        $tenantDbPath = database_path('tenant_default');
+        if (file_exists($tenantDbPath)) {
+            try {
+                if (function_exists('tenancy')) {
+                    tenancy()->end();
+                }
+                \Illuminate\Support\Facades\DB::purge('tenant');
+                \Illuminate\Support\Facades\DB::disconnect('tenant');
+            } catch (\Exception $e) {}
+            
+            @unlink($tenantDbPath);
+        }
+
+        parent::tearDown();
     }
 
     public function test_redirects_to_installer_when_not_installed(): void
@@ -123,16 +178,26 @@ class InstallerTest extends TestCase
         $this->assertEquals('Test LMS', $metadata['site_name']);
         $this->assertEquals('admin@test.com', $metadata['admin_email']);
 
-        // Check that admin user was created
+        // Initialize tenant to check its database
+        $tenant = \App\Models\Central\Tenant::find('default');
+        if ($tenant) {
+            tenancy()->initialize($tenant);
+        }
+
+        // Check that admin user was created in tenant connection
         $this->assertDatabaseHas('users', [
             'name' => 'Test Admin',
             'email' => 'admin@test.com',
-        ]);
+        ], 'tenant');
 
-        // Check that roles were seeded
-        $this->assertDatabaseHas('roles', ['name' => 'admin']);
-        $this->assertDatabaseHas('roles', ['name' => 'instructor']);
-        $this->assertDatabaseHas('roles', ['name' => 'student']);
+        // Check that roles were seeded in tenant connection
+        $this->assertDatabaseHas('roles', ['name' => 'admin'], 'tenant');
+        $this->assertDatabaseHas('roles', ['name' => 'instructor'], 'tenant');
+        $this->assertDatabaseHas('roles', ['name' => 'student'], 'tenant');
+
+        if ($tenant) {
+            tenancy()->end();
+        }
 
         // After installation, installer routes should be blocked
         $response = $this->get('/install');
@@ -157,9 +222,9 @@ class InstallerTest extends TestCase
         $response = $this->get('/install');
         $response->assertRedirect('/login');
 
-        // Normal routes should work (though may need auth)
+        // Normal routes should work (though may redirect to login)
         $response = $this->get('/');
-        $response->assertStatus(200); // Should show homepage now
+        $response->assertRedirect('/login'); // Should redirect to login for guest
     }
 
     public function test_checks_database_connection(): void

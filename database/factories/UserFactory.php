@@ -30,14 +30,12 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'role_id' => Role::firstOrCreate(['name' => 'student'], [
-                'slug' => 'student',
-                'display_name' => 'Student',
-                'description' => 'Student role',
-                'is_system' => false,
-                'is_active' => true,
-                'level' => 1,
-            ])->id,
+            'organization_id' => null,
+            'branch_id' => null,
+            'department_id' => null,
+            'phone' => fake()->phoneNumber(),
+            'bio' => fake()->sentence(),
+            'is_active' => true,
         ];
     }
 
@@ -57,7 +55,8 @@ class UserFactory extends Factory
     public function withRole(string $roleName): static
     {
         return $this->afterCreating(function (\App\Models\User $user) use ($roleName) {
-            $role = \App\Models\Role::firstOrCreate(['name' => $roleName], [
+            $role = \App\Models\Role::firstOrCreate(['slug' => $roleName], [
+                'name' => $roleName,
                 'slug' => $roleName,
                 'display_name' => ucfirst($roleName),
                 'description' => "{$roleName} role",

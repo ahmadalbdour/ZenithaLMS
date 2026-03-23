@@ -206,7 +206,7 @@ class SkillSeeder extends Seeder
         ];
 
         foreach ($skills as $skill) {
-            Skill::create($skill);
+            Skill::updateOrCreate(['slug' => $skill['slug']], $skill);
         }
     }
 }

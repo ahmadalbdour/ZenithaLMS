@@ -14,11 +14,14 @@ class SubscriptionTransaction extends Model
         'invoice_id',
         'amount',
         'currency',
-        'payment_method', // 'stripe', 'paypal', 'wallet', 'bank_transfer', 'crypto'
+        // Payment: 'stripe', 'paypal', 'wallet', 'bank_transfer', 'crypto'
+        'payment_method',
         'transaction_id',
         'gateway_id',
-        'status', // 'pending', 'completed', 'failed', 'refunded', 'disputed'
-        'type', // 'subscription_payment', 'setup_fee', 'upgrade', 'downgrade', 'refund'
+        // Status: 'pending', 'completed', 'failed', 'refunded', 'disputed'
+        'status',
+        // Type: 'subscription_payment', 'setup_fee', 'upgrade', 'downgrade', 'refund'
+        'type',
         'description',
         'fee_amount',
         'net_amount',
@@ -123,22 +126,22 @@ class SubscriptionTransaction extends Model
 
     public function getFormattedAmount()
     {
-        return number_format($this->amount, 2) . ' ' . $this->currency;
+        return number_format((float) $this->amount, 2) . ' ' . $this->currency;
     }
 
     public function getFormattedNetAmount()
     {
-        return number_format($this->net_amount, 2) . ' ' . $this->currency;
+        return number_format((float) $this->net_amount, 2) . ' ' . $this->currency;
     }
 
     public function getFormattedFeeAmount()
     {
-        return number_format($this->fee_amount, 2) . ' ' . $this->currency;
+        return number_format((float) $this->fee_amount, 2) . ' ' . $this->currency;
     }
 
     public function getFormattedRefundedAmount()
     {
-        return number_format($this->refunded_amount, 2) . ' . $this->currency;
+        return number_format((float) $this->refunded_amount, 2) . ' ' . $this->currency;
     }
 
     public function canBeRefunded()

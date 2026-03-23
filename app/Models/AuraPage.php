@@ -518,7 +518,8 @@ class AuraPage extends Model
         $html = "<div class=\"grid grid-cols-{$columns} gap-4 {$className}\">";
         
         foreach ($images as $image) {
-            $html .= "<img src=\"{$image['src']}\" alt=\"{$image['alt'] ?? ''}\" class=\"w-full h-auto\">";
+            $alt = $image['alt'] ?? '';
+            $html .= "<img src=\"{$image['src']}\" alt=\"{$alt}\" class=\"w-full h-auto\">";
         }
 
         $html .= "</div>";
@@ -553,7 +554,7 @@ class AuraPage extends Model
         $plans = $data['plans'] ?? [];
         $className = $data['className'] ?? '';
 
-        $html = "<div class=\"pricing-grid grid grid-cols-1 md:grid-cols-{$count($plans)} gap-6 {$className}\">";
+        $html = "<div class=\"pricing-grid grid grid-cols-1 md:grid-cols-" . count($plans) . " gap-6 {$className}\">";
 
         foreach ($plans as $plan) {
             $featured = $plan['featured'] ?? false;

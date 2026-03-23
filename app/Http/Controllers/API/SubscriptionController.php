@@ -657,259 +657,54 @@ class SubscriptionController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $subscription->getSubscriptionSummary(),
-                    'status' => $subscription->status,
-                    'starts_at' => $subscription->starts_at->format('Y-m-d'),
-                    'ends_at' => $subscription->ends_at?->format('Y-m-d'),
-                    'trial_ends_at' => $subscription->trial_ends_at?->format('Y-m-d'),
-                    'auto_renew' => $subscription->auto_renew,
-                    'billing_cycle' => $subscription->billing_cycle,
-                    'price' => $subscription->price,
-                    'days_until_expiration' => $subscription->getDaysUntilExpiration(),
-                    'days_until_next_billing' => $subscription->getDaysUntilNextBilling(),
-                    'trial_days_remaining' => $subscription->getTrialDaysRemaining(),
-                    'is_trialing' => $subscription->isTrialing(),
-                    'is_active' => $subscription->isActive(),
-                    'is_canceled' => $subscription->isCanceled(),
-                    'usage_stats' => $subscription->getUsageStats(),
-                    'limits' => $subscription->checkLimits(),
-                ],
-            ],
-        ]);
-    }
-
-    /**
-     * Subscribe to a plan
-     */
-    public function subscribe(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'plan_id' => 'required|exists:subscription_plans,id',
-            'billing_cycle' => 'required|in:monthly,yearly,lifetime',
-            'payment_method' => 'required|string',
-            'payment_details' => 'required|array',
-            'start_trial' => 'boolean',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $user = $request->user();
-        $plan = SubscriptionPlan::findOrFail($request->plan_id);
-
-        // Check if user already has active subscription
-        if ($user->subscriptions()->active()->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'You already have an active subscription',
-            ], 400);
-        }
-
-        // Calculate price based on billing cycle
-        $price = $plan->price;
-        if ($request->billing_cycle === 'yearly' && $plan->billing_cycle === 'monthly') {
-            $price = $plan->getYearlyPrice();
-        } elseif ($request->billing_cycle === 'monthly' && $plan->billing_cycle === 'yearly') {
-            $price = $plan->getMonthlyPrice();
-        }
-
-        // Create subscription
-        $subscription = $user->subscriptions()->create([
-            'plan_id' => $plan->id,
-            'status' => $request->start_trial && $plan->trial_days ? 'trialing' : 'active',
-            'starts_at' => now(),
-            'ends_at' => $request->billing_cycle === 'lifetime' ? null : now()->addMonth(),
-            'trial_ends_at' => $request->start_trial && $plan->trial_days ? now()->addDays($plan->trial_days) : null,
-            'billing_cycle' => $request->billing_cycle,
-            'price' => $price,
-            'currency' => 'USD',
-            'payment_method' => $request->payment_method,
-            'auto_renew' => $request->billing_cycle !== 'lifetime',
-            'next_billing_at' => $request->billing_cycle === 'lifetime' ? null : now()->addMonth(),
-        ]);
-
-        // Process payment
-        $this->processPayment($subscription, $request->payment_details);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Subscription created successfully',
             'data' => [
-                'subscription_id' => $subscription->id,
+                'has_subscription' => true,
+                'summary' => $subscription->getSubscriptionSummary(),
                 'status' => $subscription->status,
+                'starts_at' => $subscription->starts_at->format('Y-m-d'),
+                'ends_at' => $subscription->ends_at?->format('Y-m-d'),
                 'trial_ends_at' => $subscription->trial_ends_at?->format('Y-m-d'),
-            ],
-        ], 201);
-    }
-
-    /**
-     * Cancel subscription
-     */
-    public function cancel(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'reason' => 'nullable|string|max:500',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $user = $request->user();
-        $subscription = $user->subscriptions()->active()->first();
-
-        if (!$subscription) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No active subscription found',
-            ], 404);
-        }
-
-        if ($subscription->cancel($request->reason)) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Subscription canceled successfully',
-                'data' => [
-                    'status' => $subscription->fresh()->status,
-                    'ends_at' => $subscription->ends_at?->format('Y-m-d'),
-                ],
-            ]);
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to cancel subscription',
-        ], 500);
-    }
-
-    /**
-     * Upgrade/Change subscription plan
-     */
-    public function change(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'new_plan_id' => 'required|exists:subscription_plans,id',
-            'billing_cycle' => 'required|in:monthly,yearly,lifetime',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $user = $request->user();
-        $currentSubscription = $user->subscriptions()->active()->first();
-        $newPlan = SubscriptionPlan::findOrFail($request->new_plan_id);
-
-        if (!$currentSubscription) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No active subscription found',
-            ], 404);
-        }
-
-        // Upgrade subscription
-        $newSubscription = $currentSubscription->upgrade($newPlan);
-
-        if ($newSubscription) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Subscription upgraded successfully',
-                'data' => [
-                    'new_subscription_id' => $newSubscription->id,
-                    'plan_name' => $newPlan->name,
-                ],
-            ]);
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to upgrade subscription',
-        ], 500);
-    }
-
-    /**
-     * Get subscription usage and limits
-     */
-    public function usage(Request $request)
-    {
-        $user = $request->user();
-        $subscription = $user->subscriptions()->active()->first();
-
-        if (!$subscription) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No active subscription found',
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => [
+                'auto_renew' => $subscription->auto_renew,
+                'billing_cycle' => $subscription->billing_cycle,
+                'price' => $subscription->price,
+                'days_until_expiration' => $subscription->getDaysUntilExpiration(),
+                'days_until_next_billing' => $subscription->getDaysUntilNextBilling(),
+                'trial_days_remaining' => $subscription->getTrialDaysRemaining(),
+                'is_trialing' => $subscription->isTrialing(),
+                'is_active' => $subscription->isActive(),
+                'is_canceled' => $subscription->isCanceled(),
                 'usage_stats' => $subscription->getUsageStats(),
                 'limits' => $subscription->checkLimits(),
-                'near_limits' => [
-                    'courses' => $subscription->isNearLimit('courses'),
-                    'students' => $subscription->isNearLimit('students'),
-                    'storage' => $subscription->isNearLimit('storage'),
-                ],
             ],
         ]);
     }
 
     /**
-     * Get subscription history
+     * Apply coupon discount
      */
-    public function history(Request $request)
+    private function applyCoupon($couponCode, $price, $planId)
     {
-        $user = $request->user();
-        
-        $subscriptions = $user->subscriptions()
-            ->with('plan')
-            ->orderBy('created_at', 'desc')
-            ->get();
+        // Implement coupon validation and discount calculation
+        // For now, return 0 (no discount)
+        return 0;
+    }
 
-        return response()->json([
-            'success' => true,
-            'data' => $subscriptions->map(function ($subscription) {
-                return [
-                    'id' => $subscription->id,
-                    'plan' => [
-                        'name' => $subscription->plan->name,
-                        'type' => $subscription->plan->type,
-                    ],
-                    'status' => $subscription->status,
-                    'price' => $subscription->price,
-                    'billing_cycle' => $subscription->billing_cycle,
-                    'starts_at' => $subscription->starts_at->format('Y-m-d'),
-                    'ends_at' => $subscription->ends_at?->format('Y-m-d'),
-                    'canceled_at' => $subscription->canceled_at?->format('Y-m-d'),
-                    'created_at' => $subscription->created_at->format('Y-m-d'),
-                ];
-            }),
-        ]);
+    /**
+     * Send welcome email to new subscriber
+     */
+    private function sendWelcomeEmail($subscription)
+    {
+        // Implement welcome email sending logic
     }
 
     /**
      * Process payment for subscription
      */
-    private function processPayment($subscription, $paymentDetails)
+    private function processPayment($subscription, $paymentMethod, $paymentDetails = [])
     {
         // Implement payment processing logic here
         // This would integrate with Stripe, PayPal, etc.
-        
+
         // For now, just mark as paid
         if ($subscription->status === 'trialing') {
             // Trial doesn't require immediate payment
@@ -917,7 +712,7 @@ class SubscriptionController extends Controller
         }
 
         // Process actual payment based on payment method
-        switch ($subscription->payment_method) {
+        switch ($paymentMethod) {
             case 'stripe':
                 return $this->processStripePayment($subscription, $paymentDetails);
             case 'paypal':
@@ -944,13 +739,14 @@ class SubscriptionController extends Controller
     private function processWalletPayment($subscription, $paymentDetails)
     {
         $user = $subscription->user;
-        
+
         if ($user->wallet_balance < $subscription->price) {
             return false;
         }
 
         $user->decrement('wallet_balance', $subscription->price);
-        
+
         return true;
     }
 }
+

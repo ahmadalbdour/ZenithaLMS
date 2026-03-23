@@ -28,8 +28,8 @@ class InstallState
 
         // Fallback: check database state
         try {
-            if (Schema::hasTable('tenants')) {
-                return DB::table('tenants')
+            if (Schema::connection('central')->hasTable('tenants')) {
+                return DB::connection('central')->table('tenants')
                     ->where('id', 'default')
                     ->exists();
             }

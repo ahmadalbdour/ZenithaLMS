@@ -106,8 +106,13 @@ class InstallerController extends Controller
         if (config('database.default') === 'sqlite') {
             DB::statement('PRAGMA foreign_keys=OFF');
             
-            Artisan::call('migrate:fresh', [
+            // Use migrate instead of migrate:fresh in testing to avoid "cannot VACUUM from within a transaction" error
+            $command = app()->environment('testing') ? 'migrate' : 'migrate:fresh';
+            Log::info('Installer: Running ' . $command . ' for central migrations');
+            
+            Artisan::call($command, [
                 '--force' => true,
+                '--database' => 'central',
                 '--path' => 'database/migrations'
             ]);
             
@@ -115,6 +120,7 @@ class InstallerController extends Controller
         } else {
             Artisan::call('migrate', [
                 '--force' => true,
+                '--database' => 'central',
                 '--path' => 'database/migrations'
             ]);
         }
@@ -348,6 +354,12 @@ class InstallerController extends Controller
         if ($dbConnection === 'sqlite') {
             $tenantDbPath = database_path('tenant_' . $tenant->id . '.sqlite');
             
+            // Skip file operations if path is :memory:
+            if ($tenantDbPath === ':memory:') {
+                Log::info('Installer: Skipping tenant database file creation for in-memory database');
+                return;
+            }
+
             Log::info('Installer: Creating tenant database file', ['path' => $tenantDbPath]);
             
             // Ensure database directory exists
@@ -378,6 +390,13 @@ class InstallerController extends Controller
         if ($dbConnection === 'sqlite') {
             // Central database
             $databasePath = config('database.connections.sqlite.database');
+            
+            // Skip file operations if path is :memory:
+            if ($databasePath === ':memory:') {
+                Log::info('Installer: Skipping central database file creation for in-memory database');
+                return;
+            }
+
             Log::info('Installer: SQLite central database path', ['path' => $databasePath]);
             
             // Ensure database directory exists
@@ -511,22 +530,28 @@ class InstallerController extends Controller
             // Auto-create SQLite database file if needed
             if ($dbConnection === 'sqlite') {
                 $databasePath = config('database.connections.sqlite.database');
-                Log::info('Installer: SQLite database path', ['path' => $databasePath]);
                 
-                // Ensure database directory exists
-                $databaseDir = dirname($databasePath);
-                if (!is_dir($databaseDir)) {
-                    Log::info('Installer: Creating database directory', ['dir' => $databaseDir]);
-                    mkdir($databaseDir, 0755, true);
-                }
-                
-                // Create empty SQLite file if it doesn't exist
-                if (!file_exists($databasePath)) {
-                    Log::info('Installer: Creating SQLite database file', ['file' => $databasePath]);
-                    touch($databasePath);
-                    chmod($databasePath, 0644);
+                // Skip file operations if path is :memory:
+                if ($databasePath === ':memory:') {
+                    Log::info('Installer: Skipping database file check for in-memory database');
                 } else {
-                    Log::info('Installer: SQLite database file already exists', ['file' => $databasePath]);
+                    Log::info('Installer: SQLite database path', ['path' => $databasePath]);
+                    
+                    // Ensure database directory exists
+                    $databaseDir = dirname($databasePath);
+                    if (!is_dir($databaseDir)) {
+                        Log::info('Installer: Creating database directory', ['dir' => $databaseDir]);
+                        mkdir($databaseDir, 0755, true);
+                    }
+                    
+                    // Create empty SQLite file if it doesn't exist
+                    if (!file_exists($databasePath)) {
+                        Log::info('Installer: Creating SQLite database file', ['file' => $databasePath]);
+                        touch($databasePath);
+                        chmod($databasePath, 0644);
+                    } else {
+                        Log::info('Installer: SQLite database file already exists', ['file' => $databasePath]);
+                    }
                 }
             }
             

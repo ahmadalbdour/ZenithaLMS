@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\User;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
@@ -13,8 +13,12 @@ class CourseTest extends TestCase
      */
     public function test_example(): void
     {
+        // Create and authenticate a user
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertRedirect('/dashboard');
     }
 }

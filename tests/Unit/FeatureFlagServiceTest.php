@@ -4,12 +4,10 @@ namespace Tests\Unit;
 
 use App\Models\Setting;
 use App\Services\FeatureFlagService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class FeatureFlagServiceTest extends TestCase
 {
-    use RefreshDatabase;
 
     private FeatureFlagService $service;
 

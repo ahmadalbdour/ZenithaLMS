@@ -82,17 +82,18 @@ class ZenithaLmsDatabaseSeeder extends Seeder
     private function seedRoles()
     {
         $roles = [
-            ['name' => 'admin', 'display_name' => 'Administrator', 'description' => 'System administrator with full access'],
-            ['name' => 'instructor', 'display_name' => 'Instructor', 'description' => 'Course instructor with teaching permissions'],
-            ['name' => 'student', 'display_name' => 'Student', 'description' => 'Regular student with learning permissions'],
-            ['name' => 'organization_admin', 'display_name' => 'Organization Admin', 'description' => 'Organization administrator with org-wide permissions'],
-            ['name' => 'content_manager', 'display_name' => 'Content Manager', 'description' => 'Content manager with content permissions'],
+            ['name' => 'admin', 'slug' => 'admin', 'display_name' => 'Administrator', 'description' => 'System administrator with full access'],
+            ['name' => 'instructor', 'slug' => 'instructor', 'display_name' => 'Instructor', 'description' => 'Course instructor with teaching permissions'],
+            ['name' => 'student', 'slug' => 'student', 'display_name' => 'Student', 'description' => 'Regular student with learning permissions'],
+            ['name' => 'organization_admin', 'slug' => 'organization_admin', 'display_name' => 'Organization Admin', 'description' => 'Organization administrator with org-wide permissions'],
+            ['name' => 'content_manager', 'slug' => 'content_manager', 'display_name' => 'Content Manager', 'description' => 'Content manager with content permissions'],
         ];
         
         foreach ($roles as $role) {
             Role::updateOrCreate(
-                ['name' => $role['name']],
+                ['slug' => $role['slug']],
                 [
+                    'name' => $role['name'],
                     'display_name' => $role['display_name'],
                     'description' => $role['description'],
                     'is_active' => true,
@@ -634,7 +635,7 @@ class ZenithaLmsDatabaseSeeder extends Seeder
                 'title' => 'JavaScript: The Complete Guide',
                 'slug' => 'javascript-the-complete-guide',
                 'description' => 'Comprehensive guide to JavaScript programming from basics to advanced concepts.',
-                'user_id' => $instructor->id,
+                'author_id' => $instructor->id,
                 'category_id' => $categories->first()->id,
                 'price' => 29.99,
                 'is_free' => false,
@@ -652,7 +653,7 @@ class ZenithaLmsDatabaseSeeder extends Seeder
                 'title' => 'CSS Mastery: From Basics to Advanced',
                 'slug' => 'css-mastery-from-basics-to-advanced',
                 'description' => 'Master CSS from basic styling to advanced layouts and animations.',
-                'user_id' => $instructor->id,
+                'author_id' => $instructor->id,
                 'category_id' => $categories->first()->id,
                 'price' => 24.99,
                 'is_free' => false,

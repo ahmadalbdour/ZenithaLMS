@@ -23,9 +23,6 @@ class BlogFactory extends Factory
             'featured_image' => $this->faker->imageUrl(),
             'status' => 'published',
             'view_count' => $this->faker->numberBetween(0, 1000),
-            'comment_count' => 0,
-            'like_count' => 0,
-            'published_at' => $this->faker->dateTimeBetween('-1 year', 'now'),
         ];
     }
 }

@@ -53,6 +53,15 @@ class RoleSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'name' => 'teaching_assistant',
+                'display_name' => 'Teaching Assistant',
+                'description' => 'Help instructors manage courses',
+                'slug' => 'teaching_assistant',
+                'is_system' => true,
+                'level' => 4,
+                'is_active' => true,
+            ],
+            [
                 'name' => 'student',
                 'display_name' => 'Student',
                 'description' => 'Access courses and learning materials',
@@ -61,11 +70,20 @@ class RoleSeeder extends Seeder
                 'level' => 5,
                 'is_active' => true,
             ],
+            [
+                'name' => 'parent',
+                'display_name' => 'Parent',
+                'description' => 'Monitor student progress',
+                'slug' => 'parent',
+                'is_system' => true,
+                'level' => 6,
+                'is_active' => true,
+            ],
         ];
 
         // Create roles
         foreach ($roles as $roleData) {
-            Role::create($roleData);
+            Role::firstOrCreate(['slug' => $roleData['slug']], $roleData);
         }
 
         // Create basic permissions
@@ -79,7 +97,7 @@ class RoleSeeder extends Seeder
         ];
 
         foreach ($permissions as $permissionData) {
-            Permission::create($permissionData);
+            Permission::firstOrCreate(['slug' => $permissionData['slug']], $permissionData);
         }
 
         // Assign permissions to roles
@@ -90,32 +108,35 @@ class RoleSeeder extends Seeder
         // Admin gets all permissions
         $allPermissions = Permission::all();
         foreach ($allPermissions as $permission) {
-            DB::table('role_permissions')->insert([
-                'role_id' => $adminRole->id,
-                'permission_id' => $permission->id,
-                'is_active' => true,
-                'granted_at' => now(),
-            ]);
+            DB::table('role_permissions')->updateOrInsert(
+                ['role_id' => $adminRole->id, 'permission_id' => $permission->id],
+                [
+                    'is_active' => true,
+                    'granted_at' => now(),
+                ]
+            );
         }
 
         // Instructor gets course permissions
         $coursePermissions = Permission::whereIn('slug', ['courses.create', 'courses.view', 'courses.edit'])->get();
         foreach ($coursePermissions as $permission) {
-            DB::table('role_permissions')->insert([
-                'role_id' => $instructorRole->id,
-                'permission_id' => $permission->id,
-                'is_active' => true,
-                'granted_at' => now(),
-            ]);
+            DB::table('role_permissions')->updateOrInsert(
+                ['role_id' => $instructorRole->id, 'permission_id' => $permission->id],
+                [
+                    'is_active' => true,
+                    'granted_at' => now(),
+                ]
+            );
         }
 
         // Student gets view permissions
         $viewPermission = Permission::where('slug', 'courses.view')->first();
-        DB::table('role_permissions')->insert([
-            'role_id' => $studentRole->id,
-            'permission_id' => $viewPermission->id,
-            'is_active' => true,
-            'granted_at' => now(),
-        ]);
+        DB::table('role_permissions')->updateOrInsert(
+            ['role_id' => $studentRole->id, 'permission_id' => $viewPermission->id],
+            [
+                'is_active' => true,
+                'granted_at' => now(),
+            ]
+        );
     }
 }
