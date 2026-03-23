@@ -21,8 +21,7 @@ This guide will get you up and running in **15 minutes**.
 ### Step 1: Clone & Install Dependencies (5 min)
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/ZenithaLMS.git
+# Extract the downloaded package
 cd ZenithaLMS
 
 # Install PHP dependencies

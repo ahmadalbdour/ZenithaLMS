@@ -11,9 +11,9 @@
 
 ### Installation Steps
 
-1. **Clone the repository**
+1. **Extract the package**
    ```bash
-   git clone https://github.com/AhmadBdour1/ZenithaLMS.git
+   # Extract the downloaded ZIP file
    cd ZenithaLMS
    ```
 

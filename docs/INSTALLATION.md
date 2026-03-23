@@ -74,9 +74,9 @@ This guide will help you install and configure ZenithaLMS on your server.
 
 ### Method 2: CLI Installer (Recommended for VPS/Dedicated Servers)
 
-1. **Clone or Upload Files**
+1. **Extract Package Files**
    ```bash
-   git clone https://github.com/your-repo/zenithalms.git
+   # Extract the downloaded ZIP file
    cd zenithalms
    ```
 

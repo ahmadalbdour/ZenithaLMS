@@ -160,9 +160,9 @@ ZenithaLMS uses **multi-tenant architecture** with `stancl/tenancy`. Each organi
 **Recommended for:** Shared hosting, non-technical users, quick deployments
 
 **Installation Steps:**
-1. **Clone & Setup**
+1. **Extract & Setup**
 ```bash
-git clone https://github.com/AhmadBdour1/ZenithaLMS.git
+# Extract the downloaded package
 cd ZenithaLMS
 composer install --optimize-autoloader --no-dev
 npm install

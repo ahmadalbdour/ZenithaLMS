@@ -5,7 +5,6 @@
     "description": "A comprehensive multi-tenant Learning Management System for educational institutions.",
     "keywords": ["lms", "learning", "education", "multi-tenant", "laravel"],
     "license": "MIT",
-    "homepage": "https://github.com/AhmadBdour1/ZenithaLMS",
     "require": {
         "php": "^8.2",
         "laravel/framework": "^12.0",

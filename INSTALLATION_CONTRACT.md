@@ -40,7 +40,7 @@ This document defines the official installation methods and requirements for Zen
 - Database server access
 
 **Installation Steps:**
-1. Clone repository: `git clone https://github.com/AhmadBdour1/ZenithaLMS.git`
+1. Extract package: Extract the downloaded ZIP file to your server
 2. Install dependencies: `composer install --optimize-autoloader --no-dev`
 3. Build frontend: `npm install && npm run build`
 4. Configure environment: `cp .env.example .env && php artisan key:generate`
