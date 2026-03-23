@@ -7,6 +7,9 @@ use App\Models\Central\Tenant;
 use App\Models\User;
 use App\Models\Course;
 use App\Models\Category;
+use App\Models\Enrollment;
+use App\Models\Assignment;
+use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -28,6 +31,161 @@ class DemoSeeder extends Seeder
         // Create demo domain
         $tenant->domains()->create([
             'domain' => 'demo.zenithalms.test'
+        ]);
+
+        // Create roles within tenant context
+        tenancy()->initialize($tenant);
+        $this->createRolesAndUsers();
+        $this->createSampleCourses();
+        $this->createEnrollments();
+        $this->createAssignments();
+        
+        $this->command->info('Demo data seeded successfully!');
+        $this->command->info('Demo Credentials:');
+        $this->command->info('Admin: admin@demo.com / demo123');
+        $this->command->info('Instructor: instructor@demo.com / demo123');
+        $this->command->info('Student: student@demo.com / demo123');
+    }
+
+    private function createRolesAndUsers(): void
+    {
+        // Create roles
+        $roles = [
+            ['name' => 'admin', 'display_name' => 'Administrator'],
+            ['name' => 'instructor', 'display_name' => 'Instructor'],
+            ['name' => 'student', 'display_name' => 'Student'],
+        ];
+
+        foreach ($roles as $role) {
+            \App\Models\Role::firstOrCreate(['name' => $role['name']], $role);
+        }
+
+        // Create demo users
+        $users = [
+            [
+                'name' => 'Demo Admin',
+                'email' => 'admin@demo.com',
+                'password' => 'demo123',
+                'role' => 'admin',
+            ],
+            [
+                'name' => 'Demo Instructor',
+                'email' => 'instructor@demo.com',
+                'password' => 'demo123',
+                'role' => 'instructor',
+            ],
+            [
+                'name' => 'Demo Student',
+                'email' => 'student@demo.com',
+                'password' => 'demo123',
+                'role' => 'student',
+            ],
+        ];
+
+        foreach ($users as $userData) {
+            $user = User::firstOrCreate([
+                'email' => $userData['email']
+            ], [
+                'name' => $userData['name'],
+                'password' => Hash::make($userData['password']),
+                'email_verified_at' => now(),
+                'is_active' => true,
+            ]);
+            
+            $role = \App\Models\Role::where('name', $userData['role'])->first();
+            if ($role && method_exists($user, 'roles')) {
+                $user->roles()->sync([$role->id]);
+            }
+        }
+    }
+
+    private function createSampleCourses(): void
+    {
+        $instructor = User::where('email', 'instructor@demo.com')->first();
+        
+        $courses = [
+            [
+                'title' => 'Introduction to Web Development',
+                'description' => 'Learn the fundamentals of HTML, CSS, and JavaScript',
+                'level' => 'beginner',
+                'price' => 0.00,
+                'is_published' => true,
+                'instructor_id' => $instructor->id,
+            ],
+            [
+                'title' => 'Advanced PHP Programming',
+                'description' => 'Master advanced PHP concepts and Laravel framework',
+                'level' => 'advanced',
+                'price' => 99.99,
+                'is_published' => true,
+                'instructor_id' => $instructor->id,
+            ],
+            [
+                'title' => 'Database Design Fundamentals',
+                'description' => 'Learn database design principles and SQL',
+                'level' => 'intermediate',
+                'price' => 49.99,
+                'is_published' => true,
+                'instructor_id' => $instructor->id,
+            ],
+        ];
+
+        foreach ($courses as $course) {
+            Course::firstOrCreate([
+                'title' => $course['title']
+            ], array_merge($course, [
+                'slug' => Str::slug($course['title']),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]));
+        }
+    }
+
+    private function createEnrollments(): void
+    {
+        $courses = Course::all();
+        $student = User::where('email', 'student@demo.com')->first();
+
+        foreach ($courses as $course) {
+            Enrollment::firstOrCreate([
+                'user_id' => $student->id,
+                'course_id' => $course->id,
+            ], [
+                'status' => 'active',
+                'enrolled_at' => now(),
+                'progress_percentage' => rand(20, 80),
+            ]);
+        }
+    }
+
+    private function createAssignments(): void
+    {
+        $courses = Course::all();
+        $instructor = User::where('email', 'instructor@demo.com')->first();
+
+        foreach ($courses as $course) {
+            for ($i = 1; $i <= 2; $i++) {
+                Assignment::firstOrCreate([
+                    'course_id' => $course->id,
+                    'title' => "Assignment {$i}: " . $this->getRandomTitle(),
+                ], [
+                    'description' => 'Complete this assignment to demonstrate your understanding.',
+                    'instructor_id' => $instructor->id,
+                    'type' => 'essay',
+                    'max_points' => 100,
+                    'due_date' => now()->addDays(14),
+                    'is_published' => true,
+                ]);
+            }
+        }
+    }
+
+    private function getRandomTitle(): string
+    {
+        $titles = ['Web Development Basics', 'PHP Workshop', 'Database Project', 'Security Analysis'];
+        return $titles[array_rand($titles)];
+    }
+}
         ]);
 
         // Initialize tenant context

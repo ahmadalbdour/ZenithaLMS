@@ -14,16 +14,6 @@ Route::get('/features', [HomeController::class, 'features'])->name('features');
 Route::get('/pricing', [HomeController::class, 'pricing'])->name('pricing');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 
-// Enhanced login page for development
-Route::get('/login-enhanced', function () {
-    return view('auth.login-enhanced');
-})->name('login-enhanced');
-
-// Quick Access page for demo accounts
-Route::get('/quick-access', function () {
-    return view('quick-access');
-})->name('quick-access');
-
 // Dashboard routes
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard')

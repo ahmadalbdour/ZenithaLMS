@@ -5,15 +5,15 @@
 ### Central Admin
 ```
 URL: https://yourdomain.com/admin
-Email: admin@zenithalms.test
-Password: password123
+Email: admin@demo.com
+Password: demo123
 ```
 
 ### First Tenant Admin
 ```
 URL: https://demo.yourdomain.com/login
 Email: admin@demo.com
-Password: password123
+Password: demo123
 ```
 
 ## Demo Users
@@ -21,14 +21,14 @@ Password: password123
 ### Student Account
 ```
 Email: student@demo.com
-Password: password123
+Password: demo123
 Access: Enroll in courses, view progress, take quizzes
 ```
 
 ### Instructor Account
 ```
 Email: instructor@demo.com
-Password: password123
+Password: demo123
 Access: Create courses, manage enrollments, view analytics
 ```
 

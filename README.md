@@ -1,15 +1,15 @@
-# 🎓 ZenithaLMS - Advanced Learning Management System
+# 🎓 ZenithaLMS - Comprehensive Learning Management System
 
 <div align="center">
 
 ![ZenithaLMS](https://img.shields.io/badge/Version-1.0.0-blue)
 ![Laravel](https://img.shields.io/badge/Laravel-12-red)
 ![PHP](https://img.shields.io/badge/PHP-8.2+-purple)
-![License](https://img.shields.io/badge/License-Proprietary-green)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-**A Modern, Feature-Rich LMS Built with Laravel 12**
+**A Feature-Rich LMS Built with Laravel 12**
 
-[Features](#-features) • [Quick Start](#-quick-start) • [Documentation](#-documentation) • [Demo](#-demo) • [Support](#-support)
+[Features](#-features) • [Installation](#-installation) • [Documentation](#-documentation) • [Demo](#-demo) • [Support](#-support)
 
 </div>
 
@@ -17,16 +17,16 @@
 
 ## 🌟 Overview
 
-ZenithaLMS is an **enterprise-grade Learning Management System** designed for educational institutions, corporate training, and online course platforms. Built with **Laravel 12** and modern web technologies, it offers unparalleled flexibility, scalability, and user experience.
+ZenithaLMS is a **comprehensive Learning Management System** designed for educational institutions, corporate training, and online course platforms. Built with **Laravel 12** and modern web technologies, it offers robust functionality for course management, user administration, and learning progress tracking.
 
 ### Why ZenithaLMS?
 
 - ✅ **Modern Stack:** Laravel 12, PHP 8.2+, Tailwind CSS
 - ✅ **Multi-Tenant:** Support multiple organizations out-of-the-box
 - ✅ **API-First:** Comprehensive REST API for integrations
-- ✅ **AI-Powered:** Intelligent course recommendations & adaptive learning
-- ✅ **Enterprise Ready:** Role-based access, audit logs, analytics
-- ✅ **Production Tested:** 91.8% test coverage, secure by design
+- ✅ **Role-Based:** Advanced permissions and user management
+- ✅ **Production Ready:** Secure, tested, and scalable
+- ✅ **Easy Setup:** Simple installation process with demo data
 
 ---
 
@@ -34,20 +34,22 @@ ZenithaLMS is an **enterprise-grade Learning Management System** designed for ed
 
 ### Core LMS Features
 - 📚 **Course Management**
-  - Rich course builder with multimedia support
-  - Drag-and-drop curriculum designer
-  - Course versioning & cloning
-  - Bulk import/export
+  - Course creation and publishing
+  - Multimedia content support
+  - Course categorization
+  - Enrollment management
 
 - 👥 **User Management**
-  - Multi-role system (Admin, Instructor, Student, etc.)
-  - Advanced permissions & capabilities
-  - User groups & cohorts
-  - Social profiles & networking
+  - Multi-role system (Admin, Instructor, Student)
+  - User profiles and permissions
+  - Registration and authentication
+  - Password management
 
 - 📊 **Learning & Progress**
-  - Automated enrollment workflows
-  - Real-time progress tracking
+  - Enrollment tracking
+  - Progress monitoring
+  - Assignment management
+  - Grade tracking
   - Personalized learning paths
   - Completion certificates
 

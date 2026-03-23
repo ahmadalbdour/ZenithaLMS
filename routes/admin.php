@@ -50,26 +50,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
         Route::delete('/{filename}', [AdminExportController::class, 'deleteExport']);
     });
 
-    // Quick Login Management
-    Route::prefix('quick-login')->group(function () {
-        Route::get('/search', [AdminQuickLoginController::class, 'searchEntities']);
-        Route::post('/login', [AdminQuickLoginController::class, 'quickLogin'])->name('admin.quick-login.login');
-        Route::post('/stop', [AdminQuickLoginController::class, 'stopImpersonation']);
-        Route::get('/status', [AdminQuickLoginController::class, 'getImpersonationStatus']);
-        Route::post('/extend', [AdminQuickLoginController::class, 'extendImpersonation']);
-        Route::get('/history', [AdminQuickLoginController::class, 'getImpersonationHistory']);
-    });
-
-    // Impersonation Bar Management
-    Route::prefix('impersonation')->group(function () {
-        Route::get('/bar', [AdminImpersonationBarController::class, 'getImpersonationBar']);
-        Route::get('/notification', [AdminImpersonationBarController::class, 'showNotification']);
-        Route::get('/admin-warning', [AdminImpersonationBarController::class, 'getAdminWarning']);
-        Route::get('/quick-actions', [AdminImpersonationBarController::class, 'getQuickActions']);
-        Route::get('/stats', [AdminImpersonationBarController::class, 'getImpersonationStats']);
-    });
-    
-    // Course Management
+    // Language Management
     Route::get('/courses', [AdminManagementController::class, 'getCourses']);
     Route::get('/courses/create', [AdminManagementController::class, 'createCourse']);
     Route::put('/courses/{id}/status', [AdminManagementController::class, 'updateCourseStatus']);

@@ -22,8 +22,8 @@
                     <div class="ml-3">
                         <h3 class="text-lg font-medium text-red-800">Super Admin</h3>
                         <div class="mt-2 text-sm text-red-700">
-                            <p><strong>Email:</strong> admin@zenithalms.com</p>
-                            <p><strong>Password:</strong> admin123</p>
+                            <p><strong>Email:</strong> admin@demo.com</p>
+                            <p><strong>Password:</strong> demo123</p>
                             <p class="mt-1">Full system access - can manage everything</p>
                         </div>
                     </div>
@@ -38,22 +38,22 @@
                 <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
                     <h3 class="text-lg font-medium text-blue-800">Tech Academy</h3>
                     <div class="mt-2 text-sm text-blue-700">
-                        <p><strong>Email:</strong> sarah.mitchell@techacademy.zenithalms.com</p>
-                        <p><strong>Password:</strong> admin123</p>
+                        <p><strong>Email:</strong> techacademy@demo.com</p>
+                        <p><strong>Password:</strong> demo123</p>
                     </div>
                 </div>
                 <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
                     <h3 class="text-lg font-medium text-blue-800">Business School</h3>
                     <div class="mt-2 text-sm text-blue-700">
-                        <p><strong>Email:</strong> michael.chen@businessschool.zenithalms.com</p>
-                        <p><strong>Password:</strong> admin123</p>
+                        <p><strong>Email:</strong> business@demo.com</p>
+                        <p><strong>Password:</strong> demo123</p>
                     </div>
                 </div>
                 <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
                     <h3 class="text-lg font-medium text-blue-800">Creative Arts</h3>
                     <div class="mt-2 text-sm text-blue-700">
-                        <p><strong>Email:</strong> emma.dubois@creativearts.zenithalms.com</p>
-                        <p><strong>Password:</strong> admin123</p>
+                        <p><strong>Email:</strong> creative@demo.com</p>
+                        <p><strong>Password:</strong> demo123</p>
                     </div>
                 </div>
             </div>
@@ -66,24 +66,24 @@
                 <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded-lg">
                     <h3 class="text-lg font-medium text-green-800">Dr. James Wilson</h3>
                     <div class="mt-2 text-sm text-green-700">
-                        <p><strong>Email:</strong> james.wilson@techacademy.zenithalms.com</p>
-                        <p><strong>Password:</strong> instructor123</p>
+                        <p><strong>Email:</strong> james@demo.com</p>
+                        <p><strong>Password:</strong> demo123</p>
                         <p class="text-xs mt-1">Tech Academy - Computer Science</p>
                     </div>
                 </div>
                 <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded-lg">
                     <h3 class="text-lg font-medium text-green-800">Lisa Thompson</h3>
                     <div class="mt-2 text-sm text-green-700">
-                        <p><strong>Email:</strong> lisa.thompson@techacademy.zenithalms.com</p>
-                        <p><strong>Password:</strong> instructor123</p>
+                        <p><strong>Email:</strong> lisa@demo.com</p>
+                        <p><strong>Password:</strong> demo123</p>
                         <p class="text-xs mt-1">Tech Academy - React Development</p>
                     </div>
                 </div>
                 <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded-lg">
                     <h3 class="text-lg font-medium text-green-800">Prof. Robert Johnson</h3>
                     <div class="mt-2 text-sm text-green-700">
-                        <p><strong>Email:</strong> robert.johnson@businessschool.zenithalms.com</p>
-                        <p><strong>Password:</strong> instructor123</p>
+                        <p><strong>Email:</strong> robert@demo.com</p>
+                        <p><strong>Password:</strong> demo123</p>
                         <p class="text-xs mt-1">Business School - Strategic Management</p>
                     </div>
                 </div>
