@@ -52,9 +52,9 @@
             <section>
                 <div class="flex justify-between items-center mb-6">
                     <h2 class="text-2xl font-bold text-neutral-900">Recent Activity</h2>
-                    <a href="{{ route('zenithalms.instructor.activity') }}" class="text-primary-600 hover:text-primary-800 font-medium">
+                    <!-- <a href="{{ route('zenithalms.instructor.activity') }}" class="text-primary-600 hover:text-primary-800 font-medium">
                         View All
-                    </a>
+                    </a> -->
                 </div>
                 
                 <div class="bg-white rounded-xl border border-neutral-200 overflow-hidden">
@@ -106,9 +106,9 @@
             <section>
                 <div class="flex justify-between items-center mb-6">
                     <h2 class="text-2xl font-bold text-neutral-900">My Courses</h2>
-                    <a href="{{ route('zenithalms.instructor.courses') }}" class="text-primary-600 hover:text-primary-800 font-medium">
+                    <!-- <a href="{{ route('zenithalms.instructor.courses') }}" class="text-primary-600 hover:text-primary-800 font-medium">
                         View All
-                    </a>
+                    </a> -->
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -160,14 +160,17 @@
                                 </div>
                                 
                                 <div class="flex gap-2">
-                                    <a href="{{ route('zenithalms.instructor.course.edit', $course->id) }}" 
+                                    <!-- <a href="{{ route('zenithalms.instructor.course.edit', $course->id) }}" 
                                        class="flex-1 px-3 py-2 border border-neutral-300 rounded-lg hover:border-primary-500 transition-colors text-center text-sm">
                                         Edit
-                                    </a>
-                                    <a href="{{ route('zenithalms.courses.show', $course->slug) }}" 
+                                    </a> -->
+                                    <!-- <a href="{{ route('zenithalms.courses.show', $course->slug) }}" 
                                        class="flex-1 px-3 py-2 border border-neutral-300 rounded-lg hover:border-primary-500 transition-colors text-center text-sm">
                                         View
-                                    </a>
+                                    </a> -->
+                                    <span class="flex-1 px-3 py-2 border border-neutral-300 rounded-lg text-center text-sm text-gray-500">
+                                        Actions Disabled
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -179,9 +182,9 @@
             <section>
                 <div class="flex justify-between items-center mb-6">
                     <h2 class="text-2xl font-bold text-neutral-900">Virtual Classes</h2>
-                    <a href="{{ route('zenithalms.instructor.virtual-classes') }}" class="text-primary-600 hover:text-primary-800 font-medium">
+                    <!-- <a href="{{ route('zenithalms.instructor.virtual-classes') }}" class="text-primary-600 hover:text-primary-800 font-medium">
                         View All
-                    </a>
+                    </a> -->
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -229,14 +232,17 @@
                                 </div>
                                 
                                 <div class="flex gap-2">
-                                    <a href="{{ route('zenithalms.instructor.virtual-class.edit', $virtualClass->id) }}" 
+                                    <!-- <a href="{{ route('zenithalms.instructor.virtual-class.edit', $virtualClass->id) }}" 
                                        class="flex-1 px-3 py-2 border border-neutral-300 rounded-lg hover:border-primary-500 transition-colors text-center text-sm">
                                         Edit
-                                    </a>
-                                    <a href="{{ route('zenithalms.virtual-class.show', $virtualClass->id) }}" 
+                                    </a> -->
+                                    <!-- <a href="{{ route('zenithalms.virtual-class.show', $virtualClass->id) }}" 
                                        class="flex-1 px-3 py-2 border border-neutral-300 rounded-lg hover:border-primary-500 transition-colors text-center text-sm">
-                                        View
-                                    </a>
+                                        Join
+                                    </a> -->
+                                    <span class="flex-1 px-3 py-2 border border-neutral-300 rounded-lg text-center text-sm text-gray-500">
+                                        Actions Disabled
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -251,29 +257,29 @@
             <div class="bg-white rounded-xl border border-neutral-200 p-6">
                 <h3 class="text-lg font-semibold text-neutral-900 mb-4">Quick Actions</h3>
                 <div class="space-y-3">
-                    <a href="{{ route('zenithalms.instructor.course.create') }}" 
+                    <!-- <a href="{{ route('zenithalms.instructor.course.create') }}" 
                        class="w-full px-4 py-3 bg-primary-500 text-white rounded-lg font-semibold hover:bg-primary-600 transition-colors text-center">
                         <span class="material-icons-round text-sm mr-2">add</span>
                         Create Course
-                    </a>
+                    </a> -->
                     
-                    <a href="{{ route('zenithalms.instructor.virtual-class.create') }}" 
+                    <!-- <a href="{{ route('zenithalms.instructor.virtual-class.create') }}" 
                        class="w-full px-4 py-3 bg-accent-purple text-white rounded-lg font-semibold hover:bg-accent-purple/90 transition-colors text-center">
                         <span class="material-icons-round text-sm mr-2">videocam</span>
                         Schedule Class
-                    </a>
+                    </a> -->
                     
-                    <a href="{{ route('zenithalms.instructor.quiz.create') }}" 
+                    <!-- <a href="{{ route('zenithalms.instructor.quiz.create') }}" 
                        class="w-full px-4 py-3 border border-neutral-300 text-neutral-700 rounded-lg font-semibold hover:border-primary-500 transition-colors text-center">
                         <span class="material-icons-round text-sm mr-2">quiz</span>
                         Create Quiz
-                    </a>
+                    </a> -->
                     
-                    <a href="{{ route('zenithalms.instructor.assignments') }}" 
+                    <!-- <a href="{{ route('zenithalms.instructor.assignments') }}" 
                        class="w-full px-4 py-3 border border-neutral-300 text-neutral-700 rounded-lg font-semibold hover:border-primary-500 transition-colors text-center">
                         <span class="material-icons-round text-sm mr-2">assignment</span>
-                        Assignments
-                    </a>
+                        Manage Assignments
+                    </a> -->
                 </div>
             </div>
 

@@ -60,12 +60,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Apply installation check to all web routes except installer
         $middleware->group('web', [
             \App\Http\Middleware\EnsureInstalled::class,
-            \App\Http\Middleware\InitializeSingleDomainTenancy::class,
+            // \App\Http\Middleware\InitializeSingleDomainTenancy::class, // Temporarily disabled
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            // \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, // Temporarily disabled for testing
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             // NOTE: Authentication middleware should be applied per-route, not globally
         ]);

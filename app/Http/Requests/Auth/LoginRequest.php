@@ -44,17 +44,18 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        // CRITICAL FIX: Force tenant initialization before authentication
-        if (!tenancy()->initialized) {
-            $tenant = Tenant::find('default');
-            
-            if ($tenant) {
-                tenancy()->initialize($tenant);
-            }
+        // FIXED: Authenticate in default database context for single-domain setup
+        // Don't initialize tenant for authentication as users are in default database
+        $currentTenant = null;
+        $currentConnection = config('database.default');
+        
+        if (tenancy()->initialized) {
+            $currentTenant = tenancy()->tenant;
+            tenancy()->end();
         }
 
-        // Defensive safeguard: Ensure tenancy is initialized for single-domain production
-        $this->ensureTenancyInitialized();
+        // Ensure we're using the default database connection, not central
+        config(['database.default' => 'mysql']);
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
@@ -65,6 +66,14 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // Restore original connection
+        config(['database.default' => $currentConnection]);
+
+        // Re-initialize tenant if it was active before authentication
+        if ($currentTenant) {
+            tenancy()->initialize($currentTenant);
+        }
     }
 
     /**

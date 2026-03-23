@@ -34,6 +34,15 @@ class InitializeSingleDomainTenancy
             return $next($request);
         }
 
+        // Skip authentication routes - let LoginRequest handle tenancy
+        if ($request->is('login*') || $request->is('register*') || $request->is('password*') || $request->is('logout')) {
+            Log::debug('InitializeSingleDomainTenancy: Skipping tenant initialization for auth route', [
+                'path' => $request->path(),
+                'method' => $request->method()
+            ]);
+            return $next($request);
+        }
+
         // Skip if app is not yet installed
         if (!InstallState::isInstalled()) {
             return $next($request);

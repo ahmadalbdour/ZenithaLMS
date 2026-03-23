@@ -29,6 +29,17 @@ class User extends Authenticatable
         'phone',
         'avatar',
         'bio',
+        'date_of_birth',
+        'gender',
+        'address',
+        'city',
+        'country',
+        'postal_code',
+        'website',
+        'linkedin',
+        'twitter',
+        'facebook',
+        'instagram',
         'is_active',
         'last_login_at',
         'email_verified_at',
@@ -56,6 +67,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'date_of_birth' => 'date',
         ];
     }
 
@@ -90,9 +102,24 @@ class User extends Authenticatable
         return $this->belongsTo(Department::class);
     }
 
-    public function courses()
+    public function instructorCourses()
     {
         return $this->hasMany(Course::class, 'instructor_id');
+    }
+
+    public function certificates()
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
+    public function assignments()
+    {
+        return $this->hasMany(Assignment::class, 'instructor_id');
+    }
+
+    public function virtualClasses()
+    {
+        return $this->hasMany(VirtualClass::class, 'instructor_id');
     }
 
     public function enrollments()
@@ -133,9 +160,16 @@ class User extends Authenticatable
     public function hasRole($role)
     {
         if (is_string($role)) {
-            return $this->roles()->where('slug', $role)->exists();
+            // Use direct database query to avoid relationship issues
+            $userRole = \App\Models\Role::find($this->role_id);
+            return $userRole && $userRole->slug === $role;
         }
-        return $this->roles()->where('id', $role->id)->exists();
+        if (is_object($role)) {
+            // Use direct database query to avoid relationship issues
+            $userRole = \App\Models\Role::find($this->role_id);
+            return $userRole && $userRole->id === $role->id;
+        }
+        return false;
     }
 
     public function isAdmin()

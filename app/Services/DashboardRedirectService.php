@@ -11,10 +11,11 @@ class DashboardRedirectService
      */
     public static function getDashboardRouteForUser(User $user): string
     {
-        // Get the user's primary role
-        $role = $user->roles()->first()?->slug ?? 'student';
+        // Use direct database query to avoid relationship issues
+        $role = \App\Models\Role::find($user->role_id);
+        $roleSlug = $role ? $role->slug : 'student';
         
-        return match($role) {
+        return match($roleSlug) {
             'admin' => 'zenithalms.tenant.dashboard.admin',
             'instructor' => 'zenithalms.tenant.dashboard.instructor',
             'student' => 'zenithalms.tenant.dashboard.student',
