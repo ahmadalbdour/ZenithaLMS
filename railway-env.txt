@@ -7,7 +7,7 @@ APP_DEBUG=false
 APP_URL=https://your-app-name.railway.app
 
 # IMPORTANT: Generate new key locally with: php artisan key:generate --show
-APP_KEY=base64:puLlxcxpW/M3W1DDQ6BQNQ5RrEVRmi3EIJXnuqROROc=
+APP_KEY=
 
 # Railway Database (get from Railway dashboard)
 DB_CONNECTION=mysql
