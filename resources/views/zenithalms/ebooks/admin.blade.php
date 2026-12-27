@@ -19,12 +19,6 @@
         <div class="bg-white rounded-xl shadow-lg p-6">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-2xl font-bold text-gray-900">All Ebooks</h2>
-                <div class="flex space-x-4">
-                    <a href="{{ route('zenithalms.ebooks.create') }}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                        <span class="material-icons-round text-sm mr-2">add</span>
-                        Create Ebook
-                    </a>
-                </div>
             </div>
 
             @if($ebooks->count() > 0)
@@ -32,12 +26,12 @@
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Author</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                                <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">Author</th>
+                                <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -46,9 +40,9 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center">
                                             @if($ebook->thumbnail)
-                                                <img src="{{ $ebook->thumbnail }}" alt="{{ $ebook->title }}" class="h-10 w-10 rounded-full mr-3">
+                                                <img src="{{ $ebook->thumbnail }}" alt="{{ $ebook->title }}" class="h-10 w-10 rounded-full me-3">
                                             @else
-                                                <div class="h-10 w-10 bg-gray-200 rounded-full mr-3 flex items-center justify-center">
+                                                <div class="h-10 w-10 bg-gray-200 rounded-full me-3 flex items-center justify-center">
                                                     <span class="material-icons-round text-gray-400 text-sm">book</span>
                                                 </div>
                                             @endif
@@ -79,10 +73,9 @@
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex space-x-2">
-                                            <a href="{{ route('zenithalms.ebooks.admin.show', $ebook->id) }}" class="text-blue-600 hover:text-blue-900">View</a>
-                                            <a href="{{ route('zenithalms.ebooks.admin.edit', $ebook->id) }}" class="text-green-600 hover:text-green-900">Edit</a>
-                                            <form action="{{ route('zenithalms.ebooks.admin.destroy', $ebook->id) }}" method="POST" onsubmit="return confirm('Are you sure?')">
+                                        <div class="flex space-x-2 rtl:space-x-reverse">
+                                            <a href="{{ route('zenithalms.ebooks.show', $ebook->slug) }}" class="text-blue-600 hover:text-blue-900">View</a>
+                                            <form action="{{ url('/ebooks/admin/'.$ebook->id) }}" method="POST" onsubmit="return confirm('Are you sure?')">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="text-red-600 hover:text-red-900">Delete</button>
@@ -105,13 +98,7 @@
                         <span class="material-icons-round text-gray-400 text-2xl">book</span>
                     </div>
                     <h3 class="text-lg font-medium text-gray-900 mb-2">No ebooks available</h3>
-                    <p class="text-gray-500">Get started by creating your first ebook.</p>
-                    <div class="mt-6">
-                        <a href="{{ route('zenithalms.ebooks.create') }}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                            <span class="material-icons-round text-sm mr-2">add</span>
-                            Create First Ebook
-                        </a>
-                    </div>
+                    <p class="text-gray-500">Ebooks added to the catalog will be listed here.</p>
                 </div>
             @endif
         </div>

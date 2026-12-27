@@ -47,6 +47,11 @@ class Ebook extends Model
         return $this->belongsTo(User::class, 'author_id');
     }
 
+    public function user()
+    {
+        return $this->author();
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class);
@@ -68,11 +73,6 @@ class Ebook extends Model
     public function accesses()
     {
         return $this->hasMany(EbookAccess::class);
-    }
-
-    public function reviews()
-    {
-        return $this->hasMany(EbookReview::class);
     }
 
     /**
@@ -127,12 +127,12 @@ class Ebook extends Model
 
     public function getAverageRatingAttribute()
     {
-        return $this->reviews()->avg('rating') ?? 0;
+        return (float) $this->rating;
     }
 
     public function getTotalReviewsCount()
     {
-        return $this->reviews()->count();
+        return (int) $this->reviews_count;
     }
 
     public function isFavoritedBy($userId)
@@ -142,24 +142,11 @@ class Ebook extends Model
 
     public function canBeAccessedBy($userId)
     {
-        // Defensive guard: Check if access_records table exists
-        if (!\Illuminate\Support\Facades\Schema::hasTable('ebook_access')) {
-            return $this->is_free ?? false;
-        }
-        
         if ($this->is_free) {
             return true;
         }
 
-        try {
-            return $this->accessRecords()
-                ->where('user_id', $userId)
-                ->where('access_until', '>', now())
-                ->exists();
-        } catch (\Exception $e) {
-            // If relationship fails, deny access
-            return false;
-        }
+        return $this->accessRecords()->where('user_id', $userId)->exists();
     }
 
     public function incrementDownloadCount()

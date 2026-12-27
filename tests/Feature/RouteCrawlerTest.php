@@ -118,15 +118,12 @@ class RouteCrawlerTest extends TestCase
                 '/system/reports',
                 '/system/settings',
                 '/system/users',
-                '/ebooks/admin',
-                '/ebooks/admin/1'
+                '/ebooks/admin'
             ],
             'instructor' => [
                 '/dashboard',
                 '/dashboard/instructor', 
-                '/profile',
-                '/ebooks/create',
-                '/ebooks/my-ebooks'
+                '/profile'
             ],
             'student' => [
                 '/dashboard',

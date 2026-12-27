@@ -18,7 +18,6 @@ use Illuminate\Http\Request;
 Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     
     // Dashboard
-    Route::get('/dashboard', [AdminDashboardController::class, 'index']);
     
     // User Management
     Route::prefix('users')->group(function () {
@@ -52,7 +51,6 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
 
     // Language Management
     Route::get('/courses', [AdminManagementController::class, 'getCourses']);
-    Route::get('/courses/create', [AdminManagementController::class, 'createCourse']);
     Route::put('/courses/{id}/status', [AdminManagementController::class, 'updateCourseStatus']);
     Route::post('/courses/bulk-action', [AdminManagementController::class, 'bulkCourseAction']);
     
@@ -64,14 +62,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     
     // Lesson Management
     Route::get('/lessons', [AdminManagementController::class, 'getLessons']);
-    Route::get('/lessons/create', [AdminManagementController::class, 'createLesson']);
     Route::post('/lessons', [AdminManagementController::class, 'storeLesson']);
     Route::put('/lessons/{id}', [AdminManagementController::class, 'updateLesson']);
     Route::delete('/lessons/{id}', [AdminManagementController::class, 'deleteLesson']);
     
     // Quiz Management
     Route::get('/quizzes', [AdminManagementController::class, 'getQuizzes']);
-    Route::get('/quizzes/create', [AdminManagementController::class, 'createQuiz']);
     Route::post('/quizzes', [AdminManagementController::class, 'storeQuiz']);
     Route::put('/quizzes/{id}', [AdminManagementController::class, 'updateQuiz']);
     Route::delete('/quizzes/{id}', [AdminManagementController::class, 'deleteQuiz']);
@@ -98,27 +94,18 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     // Reports Management
     Route::prefix('reports')->group(function () {
         Route::get('/users', [AdminManagementController::class, 'getUserReports']);
-        Route::get('/revenue', [AdminManagementController::class, 'getRevenueReports']);
         Route::get('/activity', [AdminManagementController::class, 'getActivityReports']);
     });
     
     // Subscription Management
-    Route::get('/subscriptions', [AdminManagementController::class, 'getSubscriptions']);
-    Route::put('/subscriptions/{id}', [AdminManagementController::class, 'updateSubscription']);
-    Route::post('/subscriptions/{id}/cancel', [AdminManagementController::class, 'cancelSubscription']);
     
     // Marketplace Management
-    Route::get('/marketplace/products', [AdminManagementController::class, 'getMarketplaceProducts']);
-    Route::put('/marketplace/products/{id}/status', [AdminManagementController::class, 'updateProductStatus']);
-    Route::get('/marketplace/orders', [AdminManagementController::class, 'getMarketplaceOrders']);
-    Route::put('/marketplace/orders/{id}/status', [AdminManagementController::class, 'updateOrderStatus']);
     
     // System Settings
     Route::get('/settings', [AdminManagementController::class, 'getSystemSettings']);
     Route::put('/settings', [AdminManagementController::class, 'updateSystemSettings']);
     
     // Analytics
-    Route::get('/analytics', [AdminManagementController::class, 'getAnalytics']);
     
     // System Tools
     Route::prefix('tools')->group(function () {
@@ -164,18 +151,6 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     
     // Quick Stats API
     Route::prefix('stats')->group(function () {
-        Route::get('/overview', function () {
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'users' => \App\Models\User::count(),
-                    'courses' => \App\Models\Course::count(),
-                    'subscriptions' => \App\Models\Subscription::count(),
-                    'orders' => \App\Models\AuraOrder::count(),
-                    'revenue' => \App\Models\AuraOrder::where('status', 'completed')->sum('total_amount'),
-                ]
-            ]);
-        });
         
         Route::get('/users', function () {
             $now = now();
@@ -218,69 +193,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
             ]);
         });
         
-        Route::get('/subscriptions', function () {
-            $now = now();
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'total' => \App\Models\Subscription::count(),
-                    'active' => \App\Models\Subscription::where('status', 'active')->count(),
-                    'trialing' => \App\Models\Subscription::where('status', 'trialing')->count(),
-                    'canceled' => \App\Models\Subscription::where('status', 'canceled')->count(),
-                    'expired' => \App\Models\Subscription::where('status', 'expired')->count(),
-                    'today' => \App\Models\Subscription::whereDate('created_at', $now->toDateString())->count(),
-                    'this_week' => \App\Models\Subscription::whereBetween('created_at', [$now->startOfWeek(), $now->endOfWeek()])->count(),
-                    'this_month' => \App\Models\Subscription::whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)->count(),
-                    'revenue' => \App\Models\Subscription::active()->sum('price'),
-                ]
-            ]);
-        });
         
-        Route::get('/marketplace', function () {
-            $now = now();
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'products' => [
-                        'total' => \App\Models\AuraProduct::count(),
-                        'active' => \App\Models\AuraProduct::where('status', 'active')->count(),
-                        'inactive' => \App\Models\AuraProduct::where('status', 'inactive')->count(),
-                        'today' => \App\Models\AuraProduct::whereDate('created_at', $now->toDateString())->count(),
-                        'this_week' => \App\Models\AuraProduct::whereBetween('created_at', [$now->startOfWeek(), $now->endOfWeek()])->count(),
-                        'this_month' => \App\Models\AuraProduct::whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)->count(),
-                    ],
-                    'orders' => [
-                        'total' => \App\Models\AuraOrder::count(),
-                        'pending' => \App\Models\AuraOrder::where('status', 'pending')->count(),
-                        'processing' => \App\Models\AuraOrder::where('status', 'processing')->count(),
-                        'completed' => \App\Models\AuraOrder::where('status', 'completed')->count(),
-                        'cancelled' => \App\Models\AuraOrder::where('status', 'cancelled')->count(),
-                        'today' => \App\Models\AuraOrder::whereDate('created_at', $now->toDateString())->count(),
-                        'this_week' => \App\Models\AuraOrder::whereBetween('created_at', [$now->startOfWeek(), $now->endOfWeek()])->count(),
-                        'this_month' => \App\Models\AuraOrder::whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)->count(),
-                        'revenue' => \App\Models\AuraOrder::where('status', 'completed')->sum('total_amount'),
-                    ],
-                ]
-            ]);
-        });
         
-        Route::get('/revenue', function () {
-            $now = now();
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'total' => \App\Models\AuraOrder::where('status', 'completed')->sum('total_amount') + \App\Models\Subscription::active()->sum('price'),
-                    'today' => \App\Models\AuraOrder::where('status', 'completed')->whereDate('created_at', $now->toDateString())->sum('total_amount'),
-                    'this_week' => \App\Models\AuraOrder::where('status', 'completed')->whereBetween('created_at', [$now->startOfWeek(), $now->endOfWeek()])->sum('total_amount'),
-                    'this_month' => \App\Models\AuraOrder::where('status', 'completed')->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)->sum('total_amount'),
-                    'by_source' => [
-                        'courses' => \DB::table('course_user')->sum('price'),
-                        'subscriptions' => \App\Models\Subscription::active()->sum('price'),
-                        'marketplace' => \App\Models\AuraOrder::where('status', 'completed')->sum('total_amount'),
-                    ],
-                ]
-            ]);
-        });
     });
     
     // Charts API
@@ -304,66 +218,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
             ]);
         });
         
-        Route::get('/course-enrollments', function (Request $request) {
-            $period = $request->get('period', '30days');
-            $days = $period === '7days' ? 7 : ($period === '30days' ? 30 : 365);
-            
-            $data = [];
-            for ($i = $days - 1; $i >= 0; $i--) {
-                $date = now()->subDays($i);
-                $data[] = [
-                    'date' => $date->format('Y-m-d'),
-                    'count' => \DB::table('course_user')->whereDate('created_at', $date->toDateString())->count(),
-                ];
-            }
-            
-            return response()->json([
-                'success' => true,
-                'data' => $data,
-            ]);
-        });
         
-        Route::get('/revenue', function (Request $request) {
-            $period = $request->get('period', '30days');
-            $days = $period === '7days' ? 7 : ($period === '30days' ? 30 : 365);
-            
-            $data = [];
-            for ($i = $days - 1; $i >= 0; $i--) {
-                $date = now()->subDays($i);
-                $revenue = \App\Models\AuraOrder::where('status', 'completed')
-                    ->whereDate('created_at', $date->toDateString())
-                    ->sum('total_amount');
-                $data[] = [
-                    'date' => $date->format('Y-m-d'),
-                    'revenue' => $revenue,
-                ];
-            }
-            
-            return response()->json([
-                'success' => true,
-                'data' => $data,
-            ]);
-        });
         
-        Route::get('/subscriptions', function (Request $request) {
-            $period = $request->get('period', '30days');
-            $days = $period === '7days' ? 7 : ($period === '30days' ? 30 : 365);
-            
-            $data = [];
-            for ($i = $days - 1; $i >= 0; $i--) {
-                $date = now()->subDays($i);
-                $data[] = [
-                    'date' => $date->format('Y-m-d'),
-                    'new' => \App\Models\Subscription::whereDate('created_at', $date->toDateString())->count(),
-                    'canceled' => \App\Models\Subscription::whereDate('canceled_at', $date->toDateString())->count(),
-                ];
-            }
-            
-            return response()->json([
-                'success' => true,
-                'data' => $data,
-            ]);
-        });
     });
     
     // Search API
@@ -394,39 +250,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
             ]);
         });
         
-        Route::get('/orders', function (Request $request) {
-            $query = $request->get('q');
-            $orders = \App\Models\AuraOrder::where('order_number', 'like', '%' . $query . '%')
-                ->orWhereHas('user', function ($q) use ($query) {
-                    $q->where('name', 'like', '%' . $query . '%')
-                      ->orWhere('email', 'like', '%' . $query . '%');
-                })
-                ->take(10)
-                ->get(['id', 'order_number', 'total_amount', 'status', 'user_id']);
-            
-            return response()->json([
-                'success' => true,
-                'data' => $orders,
-            ]);
-        });
         
-        Route::get('/subscriptions', function (Request $request) {
-            $query = $request->get('q');
-            $subscriptions = \App\Models\Subscription::whereHas('user', function ($q) use ($query) {
-                    $q->where('name', 'like', '%' . $query . '%')
-                      ->orWhere('email', 'like', '%' . $query . '%');
-                })
-                ->orWhereHas('plan', function ($q) use ($query) {
-                    $q->where('name', 'like', '%' . $query . '%');
-                })
-                ->take(10)
-                ->get(['id', 'user_id', 'plan_id', 'status', 'price']);
-            
-            return response()->json([
-                'success' => true,
-                'data' => $subscriptions,
-            ]);
-        });
     });
     
     // Notifications
@@ -520,19 +344,4 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     });
 
     // Entities Management
-    Route::prefix('entities')->group(function () {
-        // Dashboard
-        Route::get('/dashboard', [AdminEntitiesController::class, 'dashboard']);
-        
-        // Entity Data
-        Route::get('/{entity}/data', [AdminEntitiesController::class, 'getEntityData']);
-        Route::get('/{entity}/stats', [AdminEntitiesController::class, 'getEntityStats']);
-        
-        // Export Data
-        Route::post('/{entity}/export', [AdminEntitiesController::class, 'exportEntityData']);
-        Route::get('/download/{filename}', [AdminEntitiesController::class, 'downloadExport'])->name('admin.entities.download');
-        
-        // User Management
-        Route::post('/{entity}/users', [AdminEntitiesController::class, 'addUserToEntity']);
-    });
 });

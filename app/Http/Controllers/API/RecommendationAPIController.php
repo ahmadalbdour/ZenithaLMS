@@ -20,9 +20,9 @@ class RecommendationAPIController extends Controller
         $recommendations = [];
         
         // Get user's enrolled courses to analyze interests
-        $enrolledCourses = $user->courses()
-            ->with('category')
+        $enrolledCourses = Course::whereIn('id', $user->enrollments()->select('course_id'))
             ->pluck('category_id')
+            ->filter()
             ->unique()
             ->toArray();
 
@@ -30,7 +30,7 @@ class RecommendationAPIController extends Controller
         if (!empty($enrolledCourses)) {
             $categoryRecommendations = Course::where('is_published', true)
                 ->whereIn('category_id', $enrolledCourses)
-                ->whereNotIn('id', $user->courses()->pluck('course_id'))
+                ->whereNotIn('id', $user->enrollments()->pluck('course_id'))
                 ->with('category')
                 ->limit(5)
                 ->get();
@@ -55,7 +55,7 @@ class RecommendationAPIController extends Controller
         $popularCourses = Course::where('is_published', true)
             ->withCount('enrollments')
             ->orderBy('enrollments_count', 'desc')
-            ->whereNotIn('id', $user->courses()->pluck('course_id'))
+            ->whereNotIn('id', $user->enrollments()->pluck('course_id'))
             ->limit(3)
             ->get();
 
@@ -77,7 +77,7 @@ class RecommendationAPIController extends Controller
         // Get recently added courses
         $recentCourses = Course::where('is_published', true)
             ->orderBy('created_at', 'desc')
-            ->whereNotIn('id', $user->courses()->pluck('course_id'))
+            ->whereNotIn('id', $user->enrollments()->pluck('course_id'))
             ->limit(2)
             ->get();
 

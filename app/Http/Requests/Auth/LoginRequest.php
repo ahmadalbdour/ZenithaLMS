@@ -54,8 +54,8 @@ class LoginRequest extends FormRequest
             tenancy()->end();
         }
 
-        // Ensure we're using the default database connection, not central
-        config(['database.default' => 'mysql']);
+        // Ensure we're using the default database connection
+        // config(['database.default' => 'mysql']); // This was forcing mysql even if sqlite was used
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());

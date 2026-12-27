@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
 use App\Services\DashboardRedirectService;
@@ -11,16 +12,20 @@ use Illuminate\Support\Facades\Auth;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/features', [HomeController::class, 'features'])->name('features');
+Route::redirect('/marketplace', '/ebooks')->name('marketplace');
+Route::redirect('/tour', '/features');
 Route::get('/pricing', [HomeController::class, 'pricing'])->name('pricing');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+Route::view('/privacy', 'privacy')->name('privacy');
 
 // Dashboard routes
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard')
     ->middleware('auth');
 
-// Dashboard API routes
-Route::middleware(['auth'])->group(function () {
+// Dashboard API routes (admin only: these expose and modify all users and courses)
+Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/api/dashboard/courses', [DashboardController::class, 'getCourses']);
     Route::get('/api/dashboard/users', [DashboardController::class, 'getUsers']);
     Route::get('/api/dashboard/analytics', [DashboardController::class, 'getAnalytics']);
@@ -50,7 +55,7 @@ Route::middleware('auth')->group(function () {
     
     // Profile routes for all entities
     Route::get('/profile/user/{id?}', [ProfileController::class, 'userProfile'])->name('profile.user');
-    Route::get('/profile/course/{slug}', [ProfileController::class, 'courseProfile'])->name('profile.course');
+    Route::redirect('/profile/course/{slug}', '/courses/{slug}')->name('profile.course');
     Route::get('/profile/organization/{slug}', [ProfileController::class, 'organizationProfile'])->name('profile.organization');
     Route::get('/profile/department/{id}', [ProfileController::class, 'departmentProfile'])->name('profile.department');
     Route::get('/profile/branch/{id}', [ProfileController::class, 'branchProfile'])->name('profile.branch');

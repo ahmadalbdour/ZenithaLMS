@@ -633,7 +633,7 @@ class AdminToolsController extends Controller
         $status = [
             'server' => [
                 'uptime' => $this->getServerUptime(),
-                'load_average' => sys_getloadavg(),
+                'load_average' => function_exists('sys_getloadavg') ? sys_getloadavg() : null,
                 'memory_usage' => $this->getMemoryUsage(),
                 'disk_usage' => $this->getDiskUsage(),
                 'cpu_usage' => $this->getCpuUsage(),
@@ -702,11 +702,11 @@ class AdminToolsController extends Controller
         $filename = $backupPath . '/database.sql';
         $command = sprintf(
             'mysqldump -h%s -u%s -p%s %s > %s',
-            config('database.connections.mysql.host'),
-            config('database.connections.mysql.username'),
-            config('database.connections.mysql.password'),
-            config('database.connections.mysql.database'),
-            $filename
+            escapeshellarg((string) config('database.connections.mysql.host')),
+            escapeshellarg((string) config('database.connections.mysql.username')),
+            escapeshellarg((string) config('database.connections.mysql.password')),
+            escapeshellarg((string) config('database.connections.mysql.database')),
+            escapeshellarg($filename)
         );
         exec($command);
     }

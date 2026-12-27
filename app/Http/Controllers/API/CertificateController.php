@@ -15,7 +15,7 @@ class CertificateController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth:sanctum');
+        $this->middleware('auth:sanctum')->except('verify');
     }
 
     /**
@@ -420,70 +420,19 @@ class CertificateController extends Controller
      */
     public function templates(Request $request)
     {
-        $user = $request->user();
-        
-        $query = CertificateTemplate::active();
-
-        // Filter by category
-        if ($request->category) {
-            $query->byCategory($request->category);
-        }
-
-        // Filter by layout
-        if ($request->layout) {
-            $query->byLayout($request->layout);
-        }
-
-        // Filter by premium/free
-        if ($request->has('premium')) {
-            $query->where('is_premium', $request->boolean('premium'));
-        }
-
-        // Sort
-        $sort = $request->get('sort', 'popular');
-        switch ($sort) {
-            case 'popular':
-                $query->popular();
-                break;
-            case 'rating':
-                $query->highestRated();
-                break;
-            case 'newest':
-                $query->latest();
-                break;
-            default:
-                $query->orderBy('sort_order');
-        }
-
-        $templates = $query->paginate(12);
+        $templates = CertificateTemplate::active()->withCount('certificates')->orderBy('sort_order')->paginate(12);
 
         return response()->json([
             'success' => true,
-            'data' => $templates->map(function ($template) use ($user) {
-                return [
-                    'id' => $template->id,
-                    'name' => $template->name,
-                    'slug' => $template->slug,
-                    'description' => $template->description,
-                    'category' => $template->category,
-                    'layout' => $template->layout,
-                    'orientation' => $template->orientation,
-                    'preview_image' => $template->preview_image,
-                    'preview_url' => $template->getPreviewUrl(),
-                    'is_premium' => $template->is_premium,
-                    'price' => $template->price,
-                    'rating' => $template->rating,
-                    'reviews_count' => $template->reviews_count,
-                    'usage_count' => $template->usage_count,
-                    'can_use' => $template->canBeUsedBy($user),
-                ];
-            }),
-            'pagination' => [
-                'current_page' => $templates->currentPage(),
-                'last_page' => $templates->lastPage(),
-                'per_page' => $templates->perPage(),
-                'total' => $templates->total(),
-            ],
+            'data' => $templates->map(fn (CertificateTemplate $template) => [
+                'id' => $template->id,
+                'name' => $template->name,
+                'slug' => $template->slug,
+                'description' => $template->description,
+                'preview_image' => $template->preview_image_url,
+                'is_default' => $template->is_default,
+            ]),
+            'pagination' => ['current_page' => $templates->currentPage(), 'last_page' => $templates->lastPage(), 'total' => $templates->total()],
         ]);
     }
 

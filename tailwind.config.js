@@ -12,7 +12,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', 'Cairo', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 primary: {

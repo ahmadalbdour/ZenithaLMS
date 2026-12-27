@@ -159,7 +159,7 @@ class DatabaseSeeder extends Seeder
                 'lesson_id' => 3, // Current lesson
                 'session_id' => 'session_' . uniqid(),
                 'type' => 'tutor',
-                'conversation_history' => json_encode([
+                'conversation_history' => [
                     [
                         'role' => 'user',
                         'message' => 'Can you explain the difference between let and const in JavaScript?',
@@ -170,21 +170,21 @@ class DatabaseSeeder extends Seeder
                         'message' => 'Great question! In JavaScript, both `let` and `const` are block-scoped variables, but they have different behaviors regarding reassignment...',
                         'timestamp' => now()->subHours(2)->addMinutes(1)->toISOString()
                     ]
-                ]),
-                'context_data' => json_encode([
+                ],
+                'context_data' => [
                     'current_lesson' => 'JavaScript Fundamentals',
                     'learning_objectives' => ['Understanding variable declarations', 'Block scope concepts'],
                     'difficulty_level' => 'beginner'
-                ]),
+                ],
                 'message_count' => 2,
                 'satisfaction_score' => 4.5,
                 'last_activity_at' => now()->subHours(2),
                 'is_active' => true,
-                'ai_settings' => json_encode([
+                'ai_settings' => [
                     'personality' => 'friendly_professional',
                     'response_style' => 'detailed_with_examples',
                     'language_level' => 'intermediate'
-                ]),
+                ],
             ],
             [
                 'user_id' => 11, // Emma Wilson
@@ -192,7 +192,7 @@ class DatabaseSeeder extends Seeder
                 'lesson_id' => 2, // React Hooks lesson
                 'session_id' => 'session_' . uniqid(),
                 'type' => 'tutor',
-                'conversation_history' => json_encode([
+                'conversation_history' => [
                     [
                         'role' => 'user',
                         'message' => 'I\'m confused about useEffect dependency array. Can you help?',
@@ -213,26 +213,26 @@ class DatabaseSeeder extends Seeder
                         'message' => 'Excellent follow-up! Infinite loops in useEffect happen when your effect updates a value that\'s in the dependency array...',
                         'timestamp' => now()->subHours(1)->addMinutes(4)->toISOString()
                     ]
-                ]),
-                'context_data' => json_encode([
+                ],
+                'context_data' => [
                     'current_lesson' => 'React Hooks Deep Dive',
                     'learning_objectives' => ['Master useEffect', 'Understand dependency arrays', 'Avoid common pitfalls'],
                     'difficulty_level' => 'intermediate'
-                ]),
+                ],
                 'message_count' => 4,
                 'satisfaction_score' => 4.8,
                 'last_activity_at' => now()->subHours(1),
                 'is_active' => true,
-                'ai_settings' => json_encode([
+                'ai_settings' => [
                     'personality' => 'enthusiastic_teacher',
                     'response_style' => 'interactive_with_questions',
                     'language_level' => 'advanced'
-                ]),
+                ],
             ],
         ];
 
         foreach ($aiSessions as $session) {
-            \App\Models\AIAssistant::create($session);
+            \App\Models\AIConversation::create($session);
         }
     }
 }

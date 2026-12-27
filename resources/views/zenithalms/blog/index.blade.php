@@ -41,7 +41,7 @@
                                             </span>
                                         @endif
                                         <span class="text-sm text-gray-500">
-                                            {{ $blog->published_at->format('M j, Y') }}
+                                            {{ ($blog->published_at ?? $blog->created_at)->format('M j, Y') }}
                                         </span>
                                     </div>
                                     
@@ -55,7 +55,7 @@
                                     <div class="flex items-center justify-between">
                                         <div class="flex items-center">
                                             @if($blog->user)
-                                                <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center mr-2">
+                                                <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center me-2">
                                                     <span class="text-xs font-medium text-gray-600">
                                                         {{ substr($blog->user->name, 0, 1) }}
                                                     </span>
@@ -65,13 +65,13 @@
                                                 <span class="text-sm text-gray-500">Author</span>
                                             @endif
                                         </div>
-                                        <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                        <div class="flex items-center space-x-4 rtl:space-x-reverse text-sm text-gray-500">
                                             <span class="flex items-center">
-                                                <span class="material-icons-round text-sm mr-1">visibility</span>
+                                                <span class="material-icons-round text-sm me-1">visibility</span>
                                                 {{ $blog->views_count ?? 0 }}
                                             </span>
                                             <span class="flex items-center">
-                                                <span class="material-icons-round text-sm mr-1">chat_bubble_outline</span>
+                                                <span class="material-icons-round text-sm me-1">chat_bubble_outline</span>
                                                 {{ $blog->comments_count ?? 0 }}
                                             </span>
                                         </div>
@@ -104,13 +104,13 @@
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">Featured Posts</h3>
                         <div class="space-y-4">
                             @foreach($featuredPosts as $post)
-                                <div class="border-l-4 border-purple-500 pl-4">
+                                <div class="border-s-4 border-purple-500 ps-4">
                                     <h4 class="font-medium text-gray-900 mb-1">
                                         <a href="{{ route('zenithalms.blog.show', $post->slug) }}" class="hover:text-purple-600 transition-colors text-sm">
                                             {{ $post->title }}
                                         </a>
                                     </h4>
-                                    <p class="text-xs text-gray-500">{{ $post->published_at->format('M j, Y') }}</p>
+                                    <p class="text-xs text-gray-500">{{ ($post->published_at ?? $post->created_at)->format('M j, Y') }}</p>
                                 </div>
                             @endforeach
                         </div>
@@ -123,9 +123,9 @@
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">Categories</h3>
                         <div class="space-y-2">
                             @foreach($categories as $category)
-                                <a href="#" class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
+                                <span class="block px-3 py-2 text-sm text-gray-700">
                                     {{ $category->name }}
-                                </a>
+                                </span>
                             @endforeach
                         </div>
                     </div>

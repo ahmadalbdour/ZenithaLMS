@@ -21,9 +21,4 @@ Route::group([], function () {
     require __DIR__ . '/admin.php';
     require __DIR__ . '/certificates.php';
     require __DIR__ . '/payments.php';
-    require __DIR__ . '/marketplace.php';
-    require __DIR__ . '/affiliate.php';
-    require __DIR__ . '/stuff.php';
-    require __DIR__ . '/aura.php';
-    require __DIR__ . '/aura-builder.php';
 });

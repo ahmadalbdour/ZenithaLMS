@@ -166,7 +166,7 @@ class ZenithaLmsPaymentController extends Controller
                 'success' => true,
                 'message' => 'Payment processed successfully',
                 'order_id' => $order->id,
-                'redirect_url' => route('zenithalms.payment.success', $order->id)
+                'redirect_url' => route('zenithalms.tenant.payment.history')
             ]);
         } else {
             // ZenithaLMS: Update order status

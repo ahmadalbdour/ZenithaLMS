@@ -77,10 +77,10 @@ class BlogAuthorizationTest extends TestCase
         ]);
 
         $response = $this->actingAs($userB, 'web')
-            ->get(route('zenithalms.blog.edit', $blog->id));
+            ->get("/blog/{$blog->id}/edit");
 
-        // Should return 403 for unauthorized access
-        $this->assertEquals(403, $response->getStatusCode());
+        // There is no edit page: posts are edited through PUT requests only
+        $response->assertNotFound();
     }
 
     public function test_authorized_user_can_update_own_blog()

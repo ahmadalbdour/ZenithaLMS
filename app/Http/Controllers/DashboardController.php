@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Payment;
 use App\Models\Assignment;
 use App\Models\Certificate;
 use App\Services\DashboardRedirectService;
@@ -19,12 +20,17 @@ class DashboardController extends Controller
     /**
      * Main dashboard entry point - show comprehensive dashboard
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = Auth::user();
 
-        if (!$user) {
-            return redirect()->route('login');
+        // This page is the admin console; everyone else has a dashboard of their own.
+        if (! $user->isAdmin()) {
+            if (! $user->hasVerifiedEmail()) {
+                return redirect()->route('verification.notice');
+            }
+
+            return redirect()->route(DashboardRedirectService::getDashboardRouteForUser($user));
         }
 
         // Get dashboard statistics
@@ -44,8 +50,8 @@ class DashboardController extends Controller
         return [
             'total_courses' => Course::count(),
             'total_students' => User::whereHas('enrollments')->count(),
-            'total_revenue' => '$45,678', // This would come from actual payment data
-            'growth_rate' => '+23%',
+            'total_revenue' => '$'.number_format((float) Payment::where('status', 'completed')->sum('amount'), 2),
+            'new_users' => User::where('created_at', '>=', now()->subDays(30))->count(),
         ];
     }
 
@@ -54,29 +60,14 @@ class DashboardController extends Controller
      */
     protected function getRecentActivity(): array
     {
-        return [
-            [
-                'type' => 'user_registered',
-                'message' => 'New user <strong>John Doe</strong> registered',
-                'time' => '2 minutes ago',
-                'icon' => 'user',
-                'color' => 'green'
-            ],
-            [
-                'type' => 'course_created',
-                'message' => 'Course <strong>Advanced JavaScript</strong> was created',
-                'time' => '1 hour ago',
-                'icon' => 'course',
-                'color' => 'blue'
-            ],
-            [
-                'type' => 'assignment_submitted',
-                'message' => 'Assignment <strong>Final Project</strong> was submitted',
-                'time' => '3 hours ago',
-                'icon' => 'assignment',
-                'color' => 'purple'
-            ],
-        ];
+        $users = User::latest()->take(5)->get()->map(fn ($user) => [
+            'subject' => $user->name, 'action' => 'registered', 'at' => $user->created_at,
+        ]);
+        $courses = Course::latest()->take(5)->get()->map(fn ($course) => [
+            'subject' => $course->title, 'action' => 'was created', 'at' => $course->created_at,
+        ]);
+
+        return $users->concat($courses)->sortByDesc('at')->take(5)->values()->all();
     }
 
     /**
@@ -129,25 +120,27 @@ class DashboardController extends Controller
      */
     public function getAnalytics(): JsonResponse
     {
-        // Sample analytics data - in real implementation, this would come from actual data
-        $analytics = [
+        $months = collect(range(5, 0))->map(fn ($i) => now()->startOfMonth()->subMonths($i));
+        $courses = Course::withCount([
+            'enrollments',
+            'enrollments as completed_count' => fn ($query) => $query->where('status', 'completed'),
+        ])->orderByDesc('enrollments_count')->take(4)->get();
+
+        return response()->json([
             'enrollment_trend' => [
-                'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                'data' => [65, 78, 90, 81, 96, 105]
+                'labels' => $months->map->format('M')->all(),
+                'data' => $months->map(fn ($month) => Enrollment::whereBetween('created_at', [
+                    $month, $month->copy()->endOfMonth(),
+                ])->count())->all(),
             ],
             'completion_rate' => [
-                'labels' => ['Course 1', 'Course 2', 'Course 3', 'Course 4'],
-                'data' => [85, 92, 78, 88]
+                'labels' => $courses->pluck('title')->all(),
+                'data' => $courses->map(fn ($course) => $course->enrollments_count
+                    ? (int) round($course->completed_count / $course->enrollments_count * 100)
+                    : 0)->all(),
             ],
-            'popular_courses' => [
-                'Introduction to Web Development' => 45,
-                'Advanced JavaScript' => 32,
-                'PHP Fundamentals' => 28,
-                'Database Design' => 22
-            ]
-        ];
-
-        return response()->json($analytics);
+            'popular_courses' => $courses->pluck('enrollments_count', 'title')->all(),
+        ]);
     }
 
     /**
@@ -204,12 +197,11 @@ class DashboardController extends Controller
                 'is_active' => true,
             ]);
 
-            // Assign role if roles system is implemented
-            if (method_exists($user, 'roles')) {
-                $role = \App\Models\Role::where('name', $validated['role'])->first();
-                if ($role) {
-                    $user->roles()->attach($role->id);
-                }
+            $role = \App\Models\Role::where('slug', $validated['role'])->first();
+            if ($role) {
+                // role_id is what User::hasRole() and the role middleware read
+                $user->update(['role_id' => $role->id]);
+                $user->roles()->syncWithoutDetaching([$role->id]);
             }
 
             return response()->json([
@@ -253,6 +245,14 @@ class DashboardController extends Controller
     {
         try {
             $user = User::findOrFail($id);
+
+            if ($user->is(Auth::user())) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You cannot delete your own account here',
+                ], 422);
+            }
+
             $user->delete();
 
             return response()->json([

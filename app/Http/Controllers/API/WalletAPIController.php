@@ -81,8 +81,8 @@ class WalletAPIController extends Controller
             ], 404);
         }
 
-        // In a real app, process payment here
-        // For now, just add funds directly
+        // No gateway is connected here yet, so this is demo-only
+        \App\Support\PaymentSimulation::ensureAllowed();
         
         $newBalance = $wallet->balance + $request->amount;
         

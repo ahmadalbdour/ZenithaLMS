@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $department->name }} - Department Profile</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-50">
@@ -18,7 +18,7 @@
                             ZenithaLMS
                         </a>
                     </div>
-                    <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-4 rtl:space-x-reverse">
                         <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a>
                         @if(auth()->check())
                             <a href="{{ route('profile.edit') }}" class="text-gray-600 hover:text-gray-900">Profile</a>
@@ -41,7 +41,7 @@
                             <div class="mt-4">
                                 <span class="text-sm text-gray-500">Organization:</span>
                                 <a href="{{ route('profile.organization', $department->organization->slug) }}" 
-                                   class="ml-2 text-blue-600 hover:text-blue-800">
+                                   class="ms-2 text-blue-600 hover:text-blue-800">
                                     {{ $department->organization->name }}
                                 </a>
                             </div>
@@ -61,7 +61,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                             </svg>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sm font-medium text-gray-600">Total Users</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $stats['total_users'] }}</p>
                         </div>
@@ -75,7 +75,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                             </svg>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sm font-medium text-gray-600">Total Courses</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $stats['total_courses'] }}</p>
                         </div>
@@ -89,7 +89,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                             </svg>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sm font-medium text-gray-600">Students</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $stats['total_students'] }}</p>
                         </div>
@@ -103,7 +103,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                             </svg>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sm font-medium text-gray-600">Instructors</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $stats['total_instructors'] }}</p>
                         </div>
@@ -127,9 +127,9 @@
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     @foreach($department->courses as $course)
                                         <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                                            <div class="flex items-start space-x-3">
+                                            <div class="flex items-start space-x-3 rtl:space-x-reverse">
                                                 @if($course->thumbnail)
-                                                    <img src="{{ Storage::url($course->thumbnail) }}" 
+                                                    <img src="{{ $course->thumbnail_url }}" 
                                                          alt="{{ $course->title }}" 
                                                          class="w-16 h-16 rounded-lg object-cover">
                                                 @else
@@ -170,9 +170,9 @@
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     @foreach($department->users as $user)
                                         <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                                            <div class="flex items-center space-x-3">
+                                            <div class="flex items-center space-x-3 rtl:space-x-reverse">
                                                 @if($user->avatar)
-                                                    <img src="{{ Storage::url($user->avatar) }}" 
+                                                    <img src="{{ $user->avatar_url }}" 
                                                          alt="{{ $user->name }}" 
                                                          class="w-12 h-12 rounded-full object-cover">
                                                 @else

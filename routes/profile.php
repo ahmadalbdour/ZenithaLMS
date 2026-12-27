@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('profile')->middleware(['auth'])->group(function () {
     
     // Profile Main Controller
-    Route::get('/', [App\Http\Controllers\Profile\ProfileController::class, 'getProfile']);
     Route::put('/', [App\Http\Controllers\Profile\ProfileController::class, 'updateProfile']);
     Route::post('/avatar', [App\Http\Controllers\Profile\ProfileController::class, 'updateAvatar']);
     Route::delete('/avatar', [App\Http\Controllers\Profile\ProfileController::class, 'deleteAvatar']);
@@ -14,15 +13,8 @@ Route::prefix('profile')->middleware(['auth'])->group(function () {
     Route::delete('/account', [App\Http\Controllers\Profile\ProfileController::class, 'deleteAccount']);
     
     // Profile Data
-    Route::get('/courses', [App\Http\Controllers\Profile\ProfileController::class, 'getCourses']);
     Route::get('/certificates', [App\Http\Controllers\Profile\ProfileController::class, 'getCertificates']);
-    Route::get('/subscriptions', [App\Http\Controllers\Profile\ProfileController::class, 'getSubscriptions']);
-    Route::get('/purchases', [App\Http\Controllers\Profile\ProfileController::class, 'getPurchases']);
-    Route::get('/reviews', [App\Http\Controllers\Profile\ProfileController::class, 'getReviews']);
-    Route::get('/pages', [App\Http\Controllers\Profile\ProfileController::class, 'getPages']);
     Route::get('/achievements', [App\Http\Controllers\Profile\ProfileController::class, 'getAchievements']);
-    Route::get('/activity-timeline', [App\Http\Controllers\Profile\ProfileController::class, 'getActivityTimeline']);
-    Route::get('/statistics', [App\Http\Controllers\Profile\ProfileController::class, 'getStatistics']);
     
     // Profile Settings Controller
     Route::get('/settings', [App\Http\Controllers\Profile\ProfileSettingsController::class, 'getSettings']);
@@ -44,28 +36,22 @@ Route::prefix('profile')->middleware(['auth'])->group(function () {
     
     // Data Export
     Route::post('/settings/export', [App\Http\Controllers\Profile\ProfileSettingsController::class, 'exportData']);
-    Route::get('/settings/download/{filename}', [App\Http\Controllers\Profile\ProfileSettingsController::class, 'downloadExport']);
+    Route::get('/settings/download/{filename}', [App\Http\Controllers\Profile\ProfileSettingsController::class, 'downloadExport'])->name('profile.download-export');
     
     // Profile Activity Controller
-    Route::get('/activity/dashboard', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getActivityDashboard']);
     Route::get('/activity', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getActivities']);
     Route::get('/activity/{id}', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getActivityDetail']);
-    Route::get('/activity/statistics', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getActivityStatistics']);
     
     // Learning Progress
-    Route::get('/learning/progress', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getLearningProgress']);
     
     // Purchase History
-    Route::get('/purchases/history', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getPurchaseHistory']);
     
     // Certificates and Achievements
     Route::get('/certificates/achievements', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getCertificatesAndAchievements']);
     
     // Reviews and Ratings
-    Route::get('/reviews/ratings', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getReviewsAndRatings']);
     
     // Pages and Content
-    Route::get('/pages/content', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getPagesAndContent']);
     
     // Social Activity
     Route::get('/social/activity', [App\Http\Controllers\Profile\ProfileActivityController::class, 'getSocialActivity']);
@@ -80,7 +66,6 @@ Route::prefix('profile')->middleware(['auth'])->group(function () {
     Route::post('/security/two-factor/backup-codes/regenerate', [App\Http\Controllers\Profile\ProfileSecurityController::class, 'regenerateBackupCodes']);
     
     // Sessions
-    Route::get('/security/sessions', [App\Http\Controllers\Profile\ProfileSecurityController::class, 'getActiveSessions']);
     Route::delete('/security/sessions/{session_id}', [App\Http\Controllers\Profile\ProfileSecurityController::class, 'revokeSession']);
     Route::delete('/security/sessions/all', [App\Http\Controllers\Profile\ProfileSecurityController::class, 'revokeAllOtherSessions']);
     

@@ -278,7 +278,7 @@ class DemoDataSeeder extends Seeder
                     ],
                     [
                         'organization_id' => $organization->id,
-                        'status' => collect(['active', 'completed', 'in_progress'])->random(),
+                        'status' => collect(['active', 'completed', 'dropped', 'suspended'])->random(),
                         'progress_percentage' => rand(10, 100),
                         'enrolled_at' => now()->subDays(rand(1, 60)),
                         'completed_at' => rand(0, 1) ? now()->subDays(rand(1, 10)) : null,
@@ -289,6 +289,92 @@ class DemoDataSeeder extends Seeder
         }
 
         $this->command->info('✅ ' . $enrollmentCount . ' Enrollments created');
+
+        // Create student progress records
+        $progressCount = 0;
+        foreach ($students as $student) {
+            $studentEnrollments = Enrollment::where('user_id', $student->id)->get();
+            
+            foreach ($studentEnrollments as $enrollment) {
+                $course = $enrollment->course;
+                $lessons = $course->lessons()->where('is_published', true)->get();
+                
+                foreach ($lessons as $index => $lesson) {
+                    // Create progress for each lesson
+                    $statusOptions = ['not_started', 'in_progress', 'completed'];
+                    $status = $statusOptions[array_rand($statusOptions)];
+                    
+                    // Make some lessons completed based on progress
+                    if ($status === 'completed') {
+                        $progressPercentage = 100;
+                        $timeSpent = rand(15, 60);
+                        $startedAt = now()->subMinutes($timeSpent);
+                        $completedAt = $startedAt->copy()->addMinutes($timeSpent);
+                    } elseif ($status === 'in_progress') {
+                        $progressPercentage = rand(20, 80);
+                        $timeSpent = rand(5, 30);
+                        $startedAt = now()->subMinutes($timeSpent);
+                        $completedAt = null;
+                    } else {
+                        $progressPercentage = 0;
+                        $timeSpent = 0;
+                        $startedAt = null;
+                        $completedAt = null;
+                    }
+                    
+                    \App\Models\StudentProgress::firstOrCreate(
+                        [
+                            'user_id' => $student->id,
+                            'course_id' => $course->id,
+                            'lesson_id' => $lesson->id,
+                        ],
+                        [
+                            'status' => $status,
+                            'completion_percentage' => $progressPercentage,
+                            'time_spent_minutes' => $timeSpent,
+                            'started_at' => $startedAt,
+                            'completed_at' => $completedAt,
+                            'last_accessed_at' => $status !== 'not_started' ? now()->subMinutes(rand(1, 1440)) : null,
+                            'progress_data' => [
+                                'access_count' => rand(1, 5),
+                                'quiz_attempts' => $status === 'completed' ? rand(1, 3) : 0,
+                                'notes_taken' => $status === 'in_progress' ? rand(50, 200) : 0,
+                            ],
+                        ]
+                    );
+                    $progressCount++;
+                }
+            }
+        }
+
+        $this->command->info('✅ ' . $progressCount . ' Student Progress records created');
+
+        // Create sample assignments
+        $assignments = [];
+        foreach ($courses as $course) {
+            foreach ($course->lessons()->take(2)->get() as $lesson) {
+                $assignment = \App\Models\Assignment::create([
+                    'course_id' => $course->id,
+                    'lesson_id' => $lesson->id,
+                    'instructor_id' => $course->instructor_id,
+                    'title' => "Assignment: " . $lesson->title,
+                    'description' => "Complete this assignment for " . $lesson->title . " lesson.",
+                    'instructions' => "Please read the lesson materials and complete all required tasks. Submit your work before the due date.",
+                    'type' => collect(['essay', 'project', 'quiz', 'file_upload'])->random(),
+                    'max_points' => rand(50, 100),
+                    'due_date' => now()->addDays(rand(7, 21)),
+                    'submission_deadline' => now()->addDays(rand(10, 25)),
+                    'allow_late_submissions' => rand(0, 1),
+                    'late_submission_penalty' => rand(5, 20),
+                    'auto_grade' => rand(0, 1),
+                    'is_published' => true,
+                    'published_at' => now()->subDays(rand(1, 7)),
+                ]);
+                $assignments[] = $assignment;
+            }
+        }
+
+        $this->command->info('✅ ' . count($assignments) . ' Assignments created');
 
         $this->command->info('🎉 Demo Data Seeding Complete!');
         $this->command->newLine();

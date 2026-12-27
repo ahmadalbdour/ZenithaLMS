@@ -209,7 +209,7 @@ If you need help:
 1. Check logs: `storage/logs/laravel.log`
 2. Test individual services in `tinker`
 3. Consult provider documentation
-4. Contact: support@zenithalms.test
+4. Issues: https://github.com/ahmadalbdour/ZenithaLMS/issues
 
 ---
 

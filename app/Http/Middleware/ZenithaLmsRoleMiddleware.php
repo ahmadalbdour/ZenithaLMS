@@ -118,26 +118,7 @@ class ZenithaLmsRoleMiddleware
      */
     private function hasRole($user, $role)
     {
-        $userRoleName = $this->getUserRoleName($user);
-        
-        switch ($role) {
-            case 'admin':
-                return $userRoleName === 'admin';
-            case 'instructor':
-                return $userRoleName === 'instructor';
-            case 'student':
-                return $userRoleName === 'student';
-            case 'organization':
-            case 'organization_admin':
-                return $userRoleName === 'organization_admin';
-            default:
-                // Handle multiple roles
-                if (str_contains($role, '|')) {
-                    $roles = explode('|', $role);
-                    return in_array($userRoleName, $roles);
-                }
-                return $userRoleName === $role;
-        }
+        return $user->hasRole($role === 'organization' ? 'organization_admin' : $role);
     }
     
     /**

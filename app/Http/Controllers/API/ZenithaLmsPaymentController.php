@@ -35,7 +35,7 @@ class ZenithaLmsPaymentController extends Controller
         
         // Filter by type
         if ($request->filled('type')) {
-            $query->where('type', $request->type);
+            $query->where('payment_data->type', $request->type);
         }
         
         // Filter by date range
@@ -54,7 +54,7 @@ class ZenithaLmsPaymentController extends Controller
                 return [
                     'id' => $payment->id,
                     'transaction_id' => $payment->transaction_id,
-                    'type' => $payment->type,
+                    'type' => $payment->payment_data['type'] ?? 'unknown',
                     'amount' => $payment->amount,
                     'currency' => $payment->currency,
                     'status' => $payment->status,
@@ -65,7 +65,7 @@ class ZenithaLmsPaymentController extends Controller
                         'thumbnail' => $payment->course->getThumbnailUrl(),
                     ] : null,
                     'created_at' => $payment->created_at->format('Y-m-d H:i:s'),
-                    'completed_at' => $payment->completed_at?->format('Y-m-d H:i:s'),
+                    'completed_at' => $payment->paid_at?->format('Y-m-d H:i:s'),
                 ];
             }),
             'pagination' => [
@@ -92,13 +92,13 @@ class ZenithaLmsPaymentController extends Controller
                 'payment' => [
                     'id' => $payment->id,
                     'transaction_id' => $payment->transaction_id,
-                    'type' => $payment->type,
+                    'type' => $payment->payment_data['type'] ?? 'unknown',
                     'amount' => $payment->amount,
                     'currency' => $payment->currency,
                     'status' => $payment->status,
                     'gateway' => $payment->paymentGateway->name ?? 'Unknown',
-                    'gateway_transaction_id' => $payment->gateway_transaction_id,
-                    'gateway_response' => $payment->gateway_response,
+                    'gateway_transaction_id' => $payment->transaction_id,
+                    'gateway_response' => $payment->payment_data['gateway_response'] ?? null,
                     'course' => $payment->course ? [
                         'id' => $payment->course->id,
                         'title' => $payment->course->title,
@@ -107,8 +107,8 @@ class ZenithaLmsPaymentController extends Controller
                         'is_free' => $payment->course->is_free,
                     ] : null,
                     'created_at' => $payment->created_at->format('Y-m-d H:i:s'),
-                    'completed_at' => $payment->completed_at?->format('Y-m-d H:i:s'),
-                    'failed_at' => $payment->failed_at?->format('Y-m-d H:i:s'),
+                    'completed_at' => $payment->paid_at?->format('Y-m-d H:i:s'),
+                    'failed_at' => $payment->updated_at->format('Y-m-d H:i:s'),
                 ],
             ],
         ]);
@@ -142,7 +142,7 @@ class ZenithaLmsPaymentController extends Controller
                     ->map(function ($transaction) {
                         return [
                             'id' => $transaction->id,
-                            'type' => $transaction->type,
+                            'type' => $transaction->transaction_type,
                             'amount' => $transaction->amount,
                             'description' => $transaction->description,
                             'created_at' => $transaction->created_at->format('Y-m-d H:i:s'),
@@ -170,7 +170,7 @@ class ZenithaLmsPaymentController extends Controller
         
         // Filter by type
         if ($request->filled('type')) {
-            $query->where('type', $request->type);
+            $query->where('transaction_type', $request->type);
         }
         
         // Filter by date range
@@ -188,7 +188,7 @@ class ZenithaLmsPaymentController extends Controller
             'data' => $transactions->map(function ($transaction) {
                 return [
                     'id' => $transaction->id,
-                    'type' => $transaction->type,
+                    'type' => $transaction->transaction_type,
                     'amount' => $transaction->amount,
                     'description' => $transaction->description,
                     'created_at' => $transaction->created_at->format('Y-m-d H:i:s'),
@@ -227,12 +227,12 @@ class ZenithaLmsPaymentController extends Controller
         // Create payment record
         $payment = Payment::create([
             'user_id' => $user->id,
-            'type' => 'wallet_funding',
+            'payment_gateway' => $request->payment_method,
             'amount' => $request->amount,
             'currency' => 'USD',
             'status' => 'pending',
             'payment_data' => [
-                'payment_method' => $request->payment_method,
+                'type' => 'wallet_funding',
                 'payment_details' => $request->payment_details,
             ],
         ]);
@@ -320,12 +320,12 @@ class ZenithaLmsPaymentController extends Controller
         $payment = Payment::create([
             'user_id' => $user->id,
             'course_id' => $course->id,
-            'type' => 'course_enrollment',
+            'payment_gateway' => $request->payment_method,
             'amount' => $amount,
             'currency' => 'USD',
             'status' => 'pending',
             'payment_data' => [
-                'payment_method' => $request->payment_method,
+                'type' => 'course_enrollment',
                 'payment_details' => $request->payment_details,
                 'coupon_code' => $request->coupon_code,
             ],
@@ -516,17 +516,8 @@ class ZenithaLmsPaymentController extends Controller
             return false;
         }
         
-        // Deduct from wallet
-        $wallet->update([
-            'balance' => $wallet->balance - $amount,
-        ]);
-        
-        // Create wallet transaction
-        $wallet->transactions()->create([
-            'type' => 'debit',
-            'amount' => $amount,
-            'description' => 'Payment for course: ' . $course->title,
-        ]);
+        // Deduct from wallet and create transaction
+        $wallet->debit($amount, 'Payment for course: ' . $course->title);
         
         // Grant course access
         $this->grantCourseAccess($user->id, $course->id);
@@ -535,13 +526,13 @@ class ZenithaLmsPaymentController extends Controller
         Payment::create([
             'user_id' => $user->id,
             'course_id' => $course->id,
-            'type' => 'course_enrollment',
+            'payment_gateway' => 'wallet',
             'amount' => $amount,
             'currency' => 'USD',
             'status' => 'completed',
-            'completed_at' => now(),
+            'paid_at' => now(),
             'payment_data' => [
-                'payment_method' => 'wallet',
+                'type' => 'course_enrollment',
                 'wallet_balance_before' => $wallet->balance + $amount,
                 'wallet_balance_after' => $wallet->balance,
             ],
@@ -574,15 +565,7 @@ class ZenithaLmsPaymentController extends Controller
             'currency' => 'USD',
         ]);
         
-        $wallet->update([
-            'balance' => $wallet->balance + $amount,
-        ]);
-        
-        $wallet->transactions()->create([
-            'type' => 'credit',
-            'amount' => $amount,
-            'description' => 'Wallet funding',
-        ]);
+        $wallet->credit($amount, 'Wallet funding');
         
         // Send notification
         Notification::create([
@@ -592,7 +575,7 @@ class ZenithaLmsPaymentController extends Controller
             'type' => 'success',
             'channel' => 'in_app',
             'notification_data' => [
-                'action_url' => route('zenithalms.dashboard.wallet'),
+                'action_url' => route('zenithalms.tenant.payment.wallet'),
                 'action_button' => 'View Wallet',
             ],
         ]);
@@ -639,7 +622,7 @@ class ZenithaLmsPaymentController extends Controller
             'channel' => 'in_app',
             'notification_data' => [
                 'payment_id' => $payment->id,
-                'action_url' => route('zenithalms.payments.index'),
+                'action_url' => route('zenithalms.tenant.payment.history'),
                 'action_button' => 'View Payments',
             ],
         ]);
@@ -692,18 +675,21 @@ class ZenithaLmsPaymentController extends Controller
      */
     private function simulatePaymentProcessing($payment)
     {
+        \App\Support\PaymentSimulation::ensureAllowed();
         // Simulate payment processing
         $success = rand(1, 100) > 10; // 90% success rate
         
         if ($success) {
             $payment->update([
                 'status' => 'completed',
-                'completed_at' => now(),
-                'gateway_transaction_id' => 'txn_' . uniqid(),
-                'gateway_response' => [
-                    'status' => 'success',
-                    'message' => 'Payment processed successfully',
-                ],
+                'paid_at' => now(),
+                'transaction_id' => 'txn_' . uniqid(),
+                'payment_data' => array_merge($payment->payment_data ?? [], [
+                    'gateway_response' => [
+                        'status' => 'success',
+                        'message' => 'Payment processed successfully',
+                    ],
+                ]),
             ]);
             
             // Grant access to course if applicable
@@ -712,7 +698,7 @@ class ZenithaLmsPaymentController extends Controller
             }
             
             // Add funds to wallet if applicable
-            if ($payment->type === 'wallet_funding') {
+            if (($payment->payment_data['type'] ?? '') === 'wallet_funding') {
                 $this->addFundsToWallet($payment->user_id, $payment->amount);
             }
             
@@ -721,11 +707,12 @@ class ZenithaLmsPaymentController extends Controller
         } else {
             $payment->update([
                 'status' => 'failed',
-                'failed_at' => now(),
-                'gateway_response' => [
-                    'status' => 'failed',
-                    'message' => 'Payment processing failed',
-                ],
+                'payment_data' => array_merge($payment->payment_data ?? [], [
+                    'gateway_response' => [
+                        'status' => 'failed',
+                        'message' => 'Payment processing failed',
+                    ],
+                ]),
             ]);
         }
     }
@@ -756,7 +743,7 @@ class ZenithaLmsPaymentController extends Controller
      */
     private function getPaymentMethodStats($payments)
     {
-        $methods = $payments->groupBy('payment_data.payment_method');
+        $methods = $payments->groupBy('payment_gateway');
         
         return $methods->map(function ($payments, $method) {
             return [
@@ -772,7 +759,7 @@ class ZenithaLmsPaymentController extends Controller
      */
     private function getPaymentTypeStats($payments)
     {
-        $types = $payments->groupBy('type');
+        $types = $payments->groupBy('payment_data.type');
         
         return $types->map(function ($payments, $type) {
             return [

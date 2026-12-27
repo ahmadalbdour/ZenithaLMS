@@ -251,8 +251,8 @@ class ZenithaLmsPaymentService
                     ],
                 ],
                 'redirect_urls' => [
-                    'return_url' => route('zenithalms.payments.success', $payment->id),
-                    'cancel_url' => route('zenithalms.payments.cancel', $payment->id),
+                    'return_url' => route('zenithalms.tenant.payment.history'),
+                    'cancel_url' => route('zenithalms.tenant.payment.history'),
                 ],
             ]);
             
@@ -666,7 +666,7 @@ class ZenithaLmsPaymentService
             'channel' => 'in_app',
             'notification_data' => [
                 'payment_id' => $payment->id,
-                'action_url' => route('zenithalms.payments.index'),
+                'action_url' => route('zenithalms.tenant.payment.history'),
                 'action_button' => 'View Payments',
             ],
         ]);
@@ -684,7 +684,7 @@ class ZenithaLmsPaymentService
             'channel' => 'in_app',
             'notification_data' => [
                 'payment_id' => $payment->id,
-                'action_url' => route('zenithalms.payments.index'),
+                'action_url' => route('zenithalms.tenant.payment.history'),
                 'action_button' => 'View Payments',
             ],
         ]);

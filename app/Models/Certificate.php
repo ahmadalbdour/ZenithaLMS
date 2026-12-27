@@ -288,7 +288,7 @@ class Certificate extends Model
             return null;
         }
 
-        return route('certificates.public', $this->verification_code);
+        return route('certificates.verify', $this->verification_code);
     }
 
     public function getDownloadUrl($format = 'pdf')

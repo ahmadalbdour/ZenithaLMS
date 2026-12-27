@@ -60,6 +60,7 @@ class ZenithaInstallCommand extends Command
         // Run migrations
         $this->info('🗄️ Running database migrations...');
         try {
+            Artisan::call('migrate', ['--force' => true, '--database' => 'central']);
             Artisan::call('migrate', ['--force' => true]);
             $this->info('✅ Database migrations completed successfully.');
         } catch (\Exception $e) {
@@ -71,14 +72,13 @@ class ZenithaInstallCommand extends Command
         $this->info('🌱 Running database seeders...');
         try {
             Artisan::call('db:seed', ['--class' => 'RoleSeeder', '--force' => true]);
-            Artisan::call('db:seed', ['--class' => 'OrganizationSeeder', '--force' => true]);
             Artisan::call('db:seed', ['--class' => 'CategorySeeder', '--force' => true]);
             Artisan::call('db:seed', ['--class' => 'SkillSeeder', '--force' => true]);
             
             if ($this->option('demo')) {
                 $this->info('🎭 Installing demo data...');
-                Artisan::call('db:seed', ['--class' => 'CourseSeeder', '--force' => true]);
-                Artisan::call('db:seed', ['--class' => 'BlogSeeder', '--force' => true]);
+                Artisan::call('db:seed', ['--class' => 'OrganizationSeeder', '--force' => true]);
+                Artisan::call('db:seed', ['--class' => 'DemoDataSeeder', '--force' => true]);
             }
             
             $this->info('✅ Database seeding completed successfully.');
@@ -172,15 +172,15 @@ class ZenithaInstallCommand extends Command
 
         // PHP Version
         $phpVersion = PHP_VERSION;
-        if (version_compare($phpVersion, '8.1', '<')) {
-            $this->error("❌ PHP version {$phpVersion} is too old. Required: >= 8.1");
+        if (version_compare($phpVersion, '8.2', '<')) {
+            $this->error("❌ PHP version {$phpVersion} is too old. Required: >= 8.2");
             $allGood = false;
         } else {
             $this->info("✅ PHP version: {$phpVersion}");
         }
 
         // Required extensions
-        $requiredExtensions = ['pdo', 'pdo_mysql', 'mbstring', 'tokenizer', 'xml', 'ctype', 'json', 'bcmath', 'fileinfo', 'openssl'];
+        $requiredExtensions = ['pdo', config('database.default') === 'sqlite' ? 'pdo_sqlite' : 'pdo_mysql', 'mbstring', 'tokenizer', 'xml', 'ctype', 'json', 'bcmath', 'fileinfo', 'openssl'];
         
         foreach ($requiredExtensions as $extension) {
             if (!extension_loaded($extension)) {

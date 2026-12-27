@@ -9,7 +9,7 @@
         <div class="header-left">
             <h1 class="text-2xl font-bold text-gray-900">{{ $course->title }}</h1>
             <div class="header-actions">
-                <a href="{{ route('courses.show', $course) }}" class="btn btn-outline">
+                <a href="{{ route('zenithalms.courses.show', $course->slug) }}" class="btn btn-outline">
                     <i class="material-icons">visibility</i>
                     Preview Course
                 </a>
@@ -105,9 +105,9 @@
 </div>
 
 <!-- Success Message -->
-<div id="success-message" class="hidden fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg">
+<div id="success-message" class="hidden fixed top-4 end-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg">
     <div class="flex items-center">
-        <i class="material-icons mr-2">check_circle</i>
+        <i class="material-icons me-2">check_circle</i>
         <span id="success-text">Changes saved successfully!</span>
     </div>
 </div>

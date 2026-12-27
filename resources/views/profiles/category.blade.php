@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $category->name }} - Category Profile</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-50">
@@ -18,8 +18,8 @@
                             ZenithaLMS
                         </a>
                     </div>
-                    <div class="flex items-center space-x-4">
-                        <a href="{{ route('courses.index') }}" class="text-gray-600 hover:text-gray-900">Courses</a>
+                    <div class="flex items-center space-x-4 rtl:space-x-reverse">
+                        <a href="{{ route('zenithalms.courses.index') }}" class="text-gray-600 hover:text-gray-900">Courses</a>
                         <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a>
                         @if(auth()->check())
                             <a href="{{ route('profile.edit') }}" class="text-gray-600 hover:text-gray-900">Profile</a>
@@ -53,7 +53,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                             </svg>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sm font-medium text-gray-600">Total Courses</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $stats['total_courses'] }}</p>
                         </div>
@@ -67,7 +67,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sm font-medium text-gray-600">Free Courses</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $stats['free_courses'] }}</p>
                         </div>
@@ -81,7 +81,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                             </svg>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sm font-medium text-gray-600">Paid Courses</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $stats['paid_courses'] }}</p>
                         </div>
@@ -95,7 +95,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                             </svg>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sm font-medium text-gray-600">Total Enrollments</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $stats['total_enrollments'] }}</p>
                         </div>
@@ -119,9 +119,9 @@
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     @foreach($category->courses as $course)
                                         <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                                            <div class="flex items-start space-x-4">
+                                            <div class="flex items-start space-x-4 rtl:space-x-reverse">
                                                 @if($course->thumbnail)
-                                                    <img src="{{ Storage::url($course->thumbnail) }}" 
+                                                    <img src="{{ $course->thumbnail_url }}" 
                                                          alt="{{ $course->title }}" 
                                                          class="w-20 h-20 rounded-lg object-cover">
                                                 @else
@@ -239,9 +239,9 @@
                             <div class="p-6">
                                 <div class="space-y-3">
                                     @foreach($category->courses->sortByDesc('enrollments_count')->take(5) as $course)
-                                        <div class="flex items-center space-x-3">
+                                        <div class="flex items-center space-x-3 rtl:space-x-reverse">
                                             @if($course->thumbnail)
-                                                <img src="{{ Storage::url($course->thumbnail) }}" 
+                                                <img src="{{ $course->thumbnail_url }}" 
                                                      alt="{{ $course->title }}" 
                                                      class="w-10 h-10 rounded object-cover">
                                             @else
@@ -275,7 +275,7 @@
                         </div>
                         <div class="p-6">
                             <div class="space-y-3">
-                                <a href="{{ route('courses.index') }}" 
+                                <a href="{{ route('zenithalms.courses.index') }}" 
                                    class="block w-full text-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
                                     Browse All Courses
                                 </a>

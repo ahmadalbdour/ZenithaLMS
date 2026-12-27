@@ -1,42 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr' }}">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ZenithaLMS - Transform Your Learning Experience</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.head', ['title' => 'ZenithaLMS - Transform Your Learning Experience', 'description' => 'Create courses, enrol students and track learning progress with ZenithaLMS.'])
 </head>
 <body class="bg-gray-50" x-data="homePage()">
     <!-- Navigation -->
-    <nav class="bg-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 flex items-center">
-                        <div class="w-8 h-8 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg mr-3"></div>
-                        <a href="/" class="text-2xl font-bold text-gray-900">ZenithaLMS</a>
-                    </div>
-                    <div class="hidden md:flex md:ml-10 md:space-x-8">
-                        <a href="{{ route('home') }}" class="text-gray-900 hover:text-blue-600 px-3 py-2 text-sm font-medium">Home</a>
-                        <a href="{{ route('features') }}" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Features</a>
-                        <a href="{{ route('pricing') }}" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Pricing</a>
-                        <a href="{{ route('about') }}" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">About</a>
-                        <a href="{{ route('contact') }}" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Contact</a>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-4">
-                    @guest
-                        <a href="{{ route('login') }}" class="text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium">Sign In</a>
-                        <a href="{{ route('register') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Get Started</a>
-                    @else
-                        <a href="{{ route('dashboard') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Dashboard</a>
-                    @endguest
-                </div>
-            </div>
-        </div>
-    </nav>
+    @include('partials.nav')
 
     <!-- Hero Section -->
     <section class="relative bg-gradient-to-r from-blue-600 to-blue-700 text-white">
@@ -52,7 +21,7 @@
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
                     <a href="{{ route('register') }}" class="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors text-lg">
-                        Start Free Trial
+                        Create Free Account
                     </a>
                     <a href="{{ route('features') }}" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors text-lg">
                         Explore Features
@@ -99,7 +68,7 @@
                         </svg>
                     </div>
                     <h3 class="text-xl font-semibold text-gray-900 mb-2">Progress Tracking</h3>
-                    <p class="text-gray-600">Monitor student progress with detailed analytics and comprehensive reporting tools.</p>
+                    <p class="text-gray-600">Students see which lessons they finished and how much of the course is left.</p>
                 </div>
 
                 <!-- Feature 3 -->
@@ -109,32 +78,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                         </svg>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Collaboration Tools</h3>
-                    <p class="text-gray-600">Foster engagement with discussion forums, group projects, and real-time collaboration.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Stats Section -->
-    <section class="py-20 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-4 gap-8 text-center">
-                <div>
-                    <div class="text-4xl font-bold text-blue-600 mb-2">10K+</div>
-                    <div class="text-gray-600">Active Students</div>
-                </div>
-                <div>
-                    <div class="text-4xl font-bold text-green-600 mb-2">500+</div>
-                    <div class="text-gray-600">Courses Available</div>
-                </div>
-                <div>
-                    <div class="text-4xl font-bold text-purple-600 mb-2">98%</div>
-                    <div class="text-gray-600">Success Rate</div>
-                </div>
-                <div>
-                    <div class="text-4xl font-bold text-orange-600 mb-2">24/7</div>
-                    <div class="text-gray-600">Support Available</div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Virtual Classes</h3>
+                    <p class="text-gray-600">Schedule live classes and share the meeting link with enrolled participants.</p>
                 </div>
             </div>
         </div>
@@ -147,64 +92,21 @@
                 Ready to Transform Your Learning Journey?
             </h2>
             <p class="text-xl text-blue-100 mb-8">
-                Join thousands of educators and students who are already experiencing the future of learning.
+                Create an account and explore the course catalog.
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
                 <a href="{{ route('register') }}" class="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors text-lg">
                     Get Started Free
                 </a>
                 <a href="{{ route('contact') }}" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors text-lg">
-                    Contact Sales
+                    Contact Us
                 </a>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 text-gray-300 py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-4 gap-8">
-                <div>
-                    <div class="flex items-center mb-4">
-                        <div class="w-8 h-8 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg mr-3"></div>
-                        <span class="text-xl font-bold text-white">ZenithaLMS</span>
-                    </div>
-                    <p class="text-gray-400">Empowering education through innovative learning management solutions.</p>
-                </div>
-                
-                <div>
-                    <h4 class="text-white font-semibold mb-4">Product</h4>
-                    <ul class="space-y-2">
-                        <li><a href="{{ route('features') }}" class="hover:text-white">Features</a></li>
-                        <li><a href="{{ route('pricing') }}" class="hover:text-white">Pricing</a></li>
-                        <li><a href="#" class="hover:text-white">Security</a></li>
-                    </ul>
-                </div>
-                
-                <div>
-                    <h4 class="text-white font-semibold mb-4">Company</h4>
-                    <ul class="space-y-2">
-                        <li><a href="{{ route('about') }}" class="hover:text-white">About</a></li>
-                        <li><a href="{{ route('contact') }}" class="hover:text-white">Contact</a></li>
-                        <li><a href="#" class="hover:text-white">Blog</a></li>
-                    </ul>
-                </div>
-                
-                <div>
-                    <h4 class="text-white font-semibold mb-4">Support</h4>
-                    <ul class="space-y-2">
-                        <li><a href="#" class="hover:text-white">Help Center</a></li>
-                        <li><a href="#" class="hover:text-white">Documentation</a></li>
-                        <li><a href="#" class="hover:text-white">API</a></li>
-                    </ul>
-                </div>
-            </div>
-            
-            <div class="border-t border-gray-800 mt-8 pt-8 text-center">
-                <p>&copy; {{ date('Y') }} ZenithaLMS. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
+    @include('partials.footer')
 
     <script>
         function homePage() {

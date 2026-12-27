@@ -65,7 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            // \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, // Temporarily disabled for testing
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             // NOTE: Authentication middleware should be applied per-route, not globally
         ]);

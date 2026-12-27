@@ -283,7 +283,7 @@ class SendPaymentCompletedNotification implements ShouldQueue
             return route('zenithalms.courses.show', $payment->course->slug);
         }
         
-        return route('zenithalms.payments.index');
+        return route('zenithalms.tenant.payment.history');
     }
     
     /**

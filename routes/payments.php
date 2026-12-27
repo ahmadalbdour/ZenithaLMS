@@ -1,32 +1,17 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\PaymentController;
-
-// Payment Methods and Payouts Routes
-Route::prefix('payments')->middleware('auth:sanctum')->group(function () {
-    // Payment Methods
-    Route::get('/methods', [PaymentController::class, 'getPaymentMethods']);
-    Route::post('/methods', [PaymentController::class, 'addPaymentMethod']);
-    Route::put('/methods/{id}', [PaymentController::class, 'updatePaymentMethod']);
-    Route::delete('/methods/{id}', [PaymentController::class, 'deletePaymentMethod']);
-    Route::post('/methods/{id}/default', [PaymentController::class, 'setDefaultPaymentMethod']);
-    Route::post('/methods/{id}/verify', [PaymentController::class, 'verifyPaymentMethod']);
-    
-    // Payouts
-    Route::get('/payouts', [PaymentController::class, 'getPayouts']);
-    Route::post('/payouts', [PaymentController::class, 'requestPayout']);
-    Route::post('/payouts/{id}/cancel', [PaymentController::class, 'cancelPayout']);
-    Route::get('/payouts/{id}', [PaymentController::class, 'getPayoutDetails']);
-    Route::get('/payouts/summary', [PaymentController::class, 'getPayoutSummary']);
-    Route::get('/payouts/methods', [PaymentController::class, 'getPayoutMethods']);
-});
 
 // Webhook Routes for Payment Processors
 Route::prefix('webhooks')->group(function () {
     // Stripe Webhooks
     Route::post('/stripe', function (Request $request) {
-        // Handle Stripe webhooks
+        // The Stripe SDK is optional; without it no signature can be verified
+        if (! class_exists(\Stripe\Webhook::class) || ! config('services.stripe.webhook_secret')) {
+            return response()->json(['error' => 'Stripe is not configured'], 503);
+        }
+
         $payload = $request->getContent();
         $sigHeader = $request->header('stripe-signature');
         $event = null;

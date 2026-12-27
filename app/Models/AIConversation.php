@@ -10,6 +10,8 @@ class AIConversation extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'ai_conversations';
+
     protected $fillable = [
         'user_id',
         'course_id',

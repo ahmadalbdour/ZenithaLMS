@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -13,39 +14,24 @@ class NotificationAPIController extends Controller
      */
     public function index(Request $request)
     {
-        $user = $request->user();
-        
-        // Return mock data for now since notifications table doesn't exist
-        $mockNotifications = [
-            [
-                'id' => 1,
-                'type' => 'info',
-                'title' => 'Welcome to ZenithaLMS',
-                'message' => 'Your account has been created successfully',
-                'data' => ['type' => 'info'],
-                'read_at' => null,
-                'created_at' => now()->subMinutes(5),
-            ],
-            [
-                'id' => 2,
-                'type' => 'course',
-                'title' => 'New Course Available',
-                'message' => 'Check out our latest courses',
-                'data' => ['type' => 'course'],
-                'read_at' => now(),
-                'created_at' => now()->subHours(2),
-            ],
-        ];
+        $notifications = $request->user()->notifications()->paginate(20);
 
         return response()->json([
-            'data' => $mockNotifications,
+            'data' => $notifications->map(fn (Notification $notification) => [
+                'id' => $notification->id,
+                'title' => $notification->title,
+                'message' => $notification->message,
+                'type' => $notification->type,
+                'read_at' => $notification->read_at,
+                'created_at' => $notification->created_at,
+            ]),
             'pagination' => [
-                'current_page' => 1,
-                'last_page' => 1,
-                'per_page' => 20,
-                'total' => 2,
+                'current_page' => $notifications->currentPage(),
+                'last_page' => $notifications->lastPage(),
+                'per_page' => $notifications->perPage(),
+                'total' => $notifications->total(),
             ],
-            'unread_count' => 1
+            'unread_count' => $request->user()->unreadNotifications()->count(),
         ]);
     }
 
@@ -54,20 +40,14 @@ class NotificationAPIController extends Controller
      */
     public function markAsRead(Request $request, $notificationId)
     {
-        $user = $request->user();
-        
-        $notification = $user->notifications()
-            ->where('id', $notificationId)
-            ->firstOrFail();
-
+        // Scoped to the owner: another user's notification is a 404
+        $notification = $request->user()->notifications()->findOrFail($notificationId);
         $notification->markAsRead();
 
         return response()->json([
+            'success' => true,
             'message' => 'Notification marked as read',
-            'notification' => [
-                'id' => $notification->id,
-                'read_at' => $notification->read_at,
-            ]
+            'notification' => ['id' => $notification->id, 'read_at' => $notification->read_at],
         ]);
     }
 

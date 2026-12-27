@@ -120,8 +120,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/wallet/add-funds', [WalletAPIController::class, 'addFunds']);
 
         // Notifications
-        Route::get('/notifications', [AuthController::class, 'notifications']);
-        Route::post('/notifications/{id}/read', [AuthController::class, 'markAsRead']);
+        Route::get('/notifications', [NotificationAPIController::class, 'index']);
+        Route::post('/notifications/{id}/read', [NotificationAPIController::class, 'markAsRead']);
 
         // Admin & Instructor dashboards
         Route::middleware(['admin'])->prefix('admin')->group(function () {

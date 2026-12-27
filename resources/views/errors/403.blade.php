@@ -21,13 +21,13 @@
             @if(Route::has('login'))
                 <a href="{{ route('login') }}" 
                    class="inline-block px-6 py-3 bg-red-500 text-white rounded-xl font-semibold hover:bg-red-600 transition-colors">
-                    <span class="material-icons-round text-sm mr-2">login</span>
+                    <span class="material-icons-round text-sm me-2">login</span>
                     Login
                 </a>
             @else
                 <a href="/login" 
                    class="inline-block px-6 py-3 bg-red-500 text-white rounded-xl font-semibold hover:bg-red-600 transition-colors">
-                    <span class="material-icons-round text-sm mr-2">login</span>
+                    <span class="material-icons-round text-sm me-2">login</span>
                     Login
                 </a>
             @endif
@@ -35,13 +35,13 @@
             @if(Route::has('dashboard'))
                 <a href="{{ route('dashboard') }}" 
                    class="inline-block px-6 py-3 bg-blue-500 text-white rounded-xl font-semibold hover:bg-blue-600 transition-colors">
-                    <span class="material-icons-round text-sm mr-2">dashboard</span>
+                    <span class="material-icons-round text-sm me-2">dashboard</span>
                     Dashboard
                 </a>
             @else
                 <a href="/dashboard" 
                    class="inline-block px-6 py-3 bg-blue-500 text-white rounded-xl font-semibold hover:bg-blue-600 transition-colors">
-                    <span class="material-icons-round text-sm mr-2">dashboard</span>
+                    <span class="material-icons-round text-sm me-2">dashboard</span>
                     Dashboard
                 </a>
             @endif

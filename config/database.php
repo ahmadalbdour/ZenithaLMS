@@ -37,8 +37,8 @@ return [
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
+            'journal_mode' => env('DB_JOURNAL_MODE'),
+            'synchronous' => env('DB_SYNCHRONOUS'),
             'transaction_mode' => 'DEFERRED',
         ],
 
@@ -55,6 +55,8 @@ return [
 
         'central' => [
             'driver' => env('CENTRAL_DB_DRIVER', 'mysql'),
+            'synchronous' => env('DB_SYNCHRONOUS'), // SQLite only
+            'journal_mode' => env('DB_JOURNAL_MODE'), // SQLite only
             'url' => env('CENTRAL_DB_URL'),
             'host' => env('CENTRAL_DB_HOST', env('DB_HOST', '127.0.0.1')),
             'port' => env('CENTRAL_DB_PORT', env('DB_PORT', '3306')),

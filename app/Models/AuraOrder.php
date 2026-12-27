@@ -290,7 +290,8 @@ class AuraOrder extends Model
     public function processPayment($paymentMethod, $paymentDetails)
     {
         // This would integrate with payment gateways
-        // For now, we'll simulate successful payment
+        // Until then this is demo-only
+        \App\Support\PaymentSimulation::ensureAllowed();
         
         $this->updatePaymentStatus('paid', 'TXN-' . time(), $paymentDetails);
         $this->updateStatus('processing');

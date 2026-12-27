@@ -58,5 +58,11 @@ pasted-text-*.txt
 /database/*.sqlite
 /database/tenant*
 
-# Keep installation state file (important for deployment)
-!/storage/app/installed.json
+# Installation state is created by the installer on each deployment
+/storage/app/installed.json
+# Local databases
+*.sqlite
+*.sqlite.template
+*.sqlite-journal
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitignore

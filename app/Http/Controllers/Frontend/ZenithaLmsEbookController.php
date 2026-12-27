@@ -74,7 +74,7 @@ class ZenithaLmsEbookController extends Controller
      */
     public function show($slug)
     {
-        $ebook = Ebook::with(['user', 'category', 'reviews.user'])
+        $ebook = Ebook::with(['user', 'category'])
             ->where('slug', $slug)
             ->where('status', 'active')
             ->firstOrFail();
@@ -113,7 +113,7 @@ class ZenithaLmsEbookController extends Controller
                       $q->where('access_until', '>', now())
                         ->orWhereNull('access_until');
                   });
-        })->with(['category', 'reviews']);
+        })->with(['category']);
 
         // ZenithaLMS: Filter by tab
         $tab = $request->get('tab', 'purchased');
@@ -124,7 +124,7 @@ class ZenithaLmsEbookController extends Controller
             $ebooks = $query->where('is_free', true)->paginate(12);
         } elseif ($tab === 'favorites') {
             $ebooks = $user->favoriteEbooks()
-                ->with(['category', 'reviews'])
+                ->with(['category'])
                 ->paginate(12);
         }
 
@@ -574,7 +574,7 @@ class ZenithaLmsEbookController extends Controller
      */
     public function adminShow($id)
     {
-        $ebook = Ebook::with(['user', 'category', 'reviews.user'])
+        $ebook = Ebook::with(['user', 'category'])
             ->findOrFail($id);
 
         return view('zenithalms.ebooks.admin-show', compact('ebook'));
@@ -608,7 +608,7 @@ class ZenithaLmsEbookController extends Controller
 
         $ebook->update($validated);
 
-        return redirect()->route('zenithalms.ebooks.admin')
+        return redirect()->route('zenithalms.ebooks.admin.index')
             ->with('success', 'Ebook updated successfully!');
     }
 
@@ -625,7 +625,7 @@ class ZenithaLmsEbookController extends Controller
 
         $ebook->delete();
 
-        return redirect()->route('zenithalms.ebooks.admin')
+        return redirect()->route('zenithalms.ebooks.admin.index')
             ->with('success', 'Ebook deleted successfully!');
     }
 

@@ -1,75 +1,36 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr' }}" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'ZenithaLMS - Reach Your Learning Peak')</title>
     
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     <!-- Material Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Accessibility improvements -->
-    <meta name="description" content="@yield('description', 'ZenithaLMS - Your AI-powered learning platform for modern education')">
-    <meta name="keywords" content="learning, education, courses, ebooks, AI, online learning">
+    <meta name="description" content="@yield('description', 'Browse courses, ebooks, live classes and articles on ZenithaLMS.')">
+    <meta name="keywords" content="learning, education, courses, ebooks, online learning">
     <meta name="author" content="ZenithaLMS">
     
     <!-- Open Graph meta tags for social sharing -->
     <meta property="og:title" content="@yield('title', 'ZenithaLMS - Reach Your Learning Peak')">
-    <meta property="og:description" content="@yield('description', 'Your AI-powered learning platform for modern education')">
+    <meta property="og:description" content="@yield('description', 'Browse courses, ebooks, live classes and articles on ZenithaLMS.')">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('images/zenithalms-og-image.png') }}">
+    <meta property="og:image" content="{{ asset('images/social-preview.png') }}">
     
     <!-- Twitter Card meta tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@yield('title', 'ZenithaLMS - Reach Your Learning Peak')">
-    <meta name="twitter:description" content="@yield('description', 'Your AI-powered learning platform for modern education')">
-    <meta name="twitter:image" content="{{ asset('images/zenithalms-og-image.png') }}">
+    <meta name="twitter:description" content="@yield('description', 'Browse courses, ebooks, live classes and articles on ZenithaLMS.')">
+    <meta name="twitter:image" content="{{ asset('images/social-preview.png') }}">
     
-    <!-- Custom Tailwind Config -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#EEF2FF',
-                            100: '#E0E7FF',
-                            200: '#C7D2FE',
-                            300: '#A5B4FC',
-                            400: '#818CF8',
-                            500: '#6366F1',
-                            600: '#4F46E5',
-                            700: '#4338CA',
-                            800: '#3730A3',
-                            900: '#312E81',
-                        },
-                        accent: {
-                            purple: '#A855F7',
-                            blue: '#3B82F6',
-                            pink: '#EC4899',
-                            green: '#10B981',
-                            yellow: '#F59E0B',
-                            red: '#EF4444',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    borderRadius: {
-                        'xl': '0.75rem',
-                        '2xl': '1rem',
-                        '3xl': '1.5rem',
-                    }
-                }
-            }
-        }
-    </script>
     
     <style>
         .glass {
@@ -118,12 +79,12 @@
 </head>
 <body class="bg-neutral-50 font-sans">
     <!-- Skip to main content link for screen readers -->
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white p-2 rounded-md z-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 bg-blue-600 text-white p-2 rounded-md z-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
         {{ __('Skip to main content') }}
     </a>
 
     <!-- Navigation -->
-    <nav role="navigation" aria-label="{{ __('Main navigation') }}" class="bg-white shadow-sm border-b sticky top-0 z-50">
+    <nav x-data="{ menuOpen: false }" role="navigation" aria-label="{{ __('Main navigation') }}" class="bg-white shadow-sm border-b sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
@@ -137,38 +98,31 @@
                 </div>
 
                 <!-- Mobile menu button -->
-                <button type="button" class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500" aria-expanded="false" aria-label="{{ __('Toggle main menu') }}">
+                <button type="button" class="lg:hidden inline-flex items-center justify-center p-2 rounded-md text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500" @click="menuOpen = !menuOpen" :aria-expanded="menuOpen.toString()" aria-controls="mobile-menu" aria-label="{{ __('Toggle main menu') }}">
                     <span class="material-icons-round">menu</span>
                 </button>
 
                 <!-- Navigation Links -->
-                <div class="hidden md:flex items-center space-x-8">
+                <div class="hidden lg:flex items-center space-x-8 rtl:space-x-reverse">
                     <a href="/" class="text-neutral-600 hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md p-2">{{ __('Home') }}</a>
                     <a href="{{ route('zenithalms.courses.index') }}" class="text-neutral-600 hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md p-2">{{ __('Courses') }}</a>
                     <a href="{{ route('zenithalms.ebooks.index') }}" class="text-neutral-600 hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md p-2">{{ __('Ebooks') }}</a>
                     <a href="{{ route('zenithalms.blog.index') }}" class="text-neutral-600 hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md p-2">{{ __('Blog') }}</a>
-                    <a href="{{ route('ai.assistant') }}" class="text-neutral-600 hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md p-2">{{ __('AI Assistant') }}</a>
                 </div>
 
                 <!-- Auth Buttons -->
-                <div class="flex items-center space-x-4">
+                <div class="hidden lg:flex items-center space-x-4 rtl:space-x-reverse">
                     @guest
-                        <a href="/login-enhanced" class="px-4 py-2 text-primary-600 hover:text-primary-700 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md" aria-label="{{ __('Sign in to your account') }}">
+                        <a href="{{ route('login') }}" class="px-4 py-2 text-primary-600 hover:text-primary-700 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md" aria-label="{{ __('Sign in to your account') }}">
                             {{ __('Sign In') }}
                         </a>
-                        <a href="/courses" class="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="{{ __('Browse courses and get started') }}">
+                        <a href="{{ route('register') }}" class="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500" aria-label="{{ __('Browse courses and get started') }}">
                             {{ __('Get Started') }}
-                        </a>
-                        <a href="/login-enhanced" class="px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105 shadow-lg focus:outline-none focus:ring-2 focus:ring-purple-500" aria-label="{{ __('Quick access to dashboard') }}">
-                            <span class="flex items-center gap-2">
-                                <span class="material-icons-round text-sm" aria-hidden="true">speed</span>
-                                {{ __('Quick Access') }}
-                            </span>
                         </a>
                     @endguest
                     
                     @auth
-                        <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-4 rtl:space-x-reverse">
                             <a href="{{ route('dashboard') }}" class="text-neutral-600 hover:text-primary-600 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md p-2" aria-label="{{ __('Go to dashboard') }}">
                                 {{ __('Dashboard') }}
                             </a>
@@ -192,10 +146,27 @@
                 </div>
             </div>
         </div>
+        <div id="mobile-menu" x-show="menuOpen" x-cloak class="lg:hidden px-4 pb-4 space-y-1 bg-white">
+            <a href="/" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-neutral-100">{{ __('Home') }}</a>
+            <a href="{{ route('zenithalms.courses.index') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-neutral-100">{{ __('Courses') }}</a>
+            <a href="{{ route('zenithalms.ebooks.index') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-neutral-100">{{ __('Ebooks') }}</a>
+            <a href="{{ route('zenithalms.blog.index') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-neutral-100">{{ __('Blog') }}</a>
+            @guest
+                <a href="{{ route('login') }}" class="block px-3 py-2 rounded-lg text-neutral-700 hover:bg-neutral-100">{{ __('Sign In') }}</a>
+                <a href="{{ route('register') }}" class="block px-3 py-2 rounded-lg bg-primary-500 text-white text-center">{{ __('Get Started') }}</a>
+            @else
+                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg bg-primary-500 text-white text-center">{{ __('Dashboard') }}</a>
+            @endguest
+        </div>
     </nav>
 
     <!-- Main Content -->
     <main id="main-content" role="main" aria-label="{{ __('Main content') }}">
+        @foreach(['success' => 'bg-green-50 text-green-800 border-green-200', 'error' => 'bg-red-50 text-red-800 border-red-200'] as $type => $style)
+            @if(session($type))
+                <div role="status" class="max-w-7xl mx-auto mt-4 px-4 sm:px-6 lg:px-8"><p class="rounded-lg border p-4 {{ $style }}">{{ session($type) }}</p></div>
+            @endif
+        @endforeach
         @yield('content')
     </main>
 
@@ -211,7 +182,7 @@
                         <span class="font-bold text-xl">{{ __('ZenithaLMS') }}</span>
                     </div>
                     <p class="text-neutral-400">
-                        {{ __('Your AI-powered learning platform for modern education.') }}
+                        {{ __('A learning management system built with Laravel.') }}
                     </p>
                 </div>
                 
@@ -221,27 +192,15 @@
                         <li><a href="/courses" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Courses') }}</a></li>
                         <li><a href="/ebooks" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Ebooks') }}</a></li>
                         <li><a href="/blog" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Blog') }}</a></li>
-                        <li><a href="/ai/assistant" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('AI Assistant') }}</a></li>
-                    </ul>
-                </div>
-                
-                <div>
-                    <h3 class="font-semibold mb-4">{{ __('Resources') }}</h3>
-                    <ul class="space-y-2 text-neutral-400">
-                        <li><a href="#" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Help Center') }}</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Documentation') }}</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Blog') }}</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Community') }}</a></li>
                     </ul>
                 </div>
                 
                 <div>
                     <h3 class="font-semibold mb-4">{{ __('Company') }}</h3>
                     <ul class="space-y-2 text-neutral-400">
-                        <li><a href="#" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('About Us') }}</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Careers') }}</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Contact') }}</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Privacy Policy') }}</a></li>
+                        <li><a href="{{ route('about') }}" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('About Us') }}</a></li>
+                        <li><a href="{{ route('contact') }}" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Contact') }}</a></li>
+                        <li><a href="{{ route('privacy') }}" class="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white rounded-md p-1">{{ __('Privacy Policy') }}</a></li>
                     </ul>
                 </div>
             </div>
@@ -259,7 +218,7 @@
         // ZenithaLMS: Global functions
         function showNotification(message, type = 'info', duration = 3000) {
             const notification = document.createElement('div');
-            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${
+            notification.className = `fixed top-4 end-4 px-6 py-3 rounded-lg text-white z-50 ${
                 type === 'success' ? 'bg-green-500' : 
                 type === 'error' ? 'bg-red-500' : 
                 type === 'warning' ? 'bg-yellow-500' : 

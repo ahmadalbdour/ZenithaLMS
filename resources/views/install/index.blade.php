@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Install ZenithaLMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-50">
     <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
@@ -24,7 +25,7 @@
                     @foreach($requirements as $key => $requirement)
                         <div class="flex justify-between items-center py-2">
                             <span class="text-sm font-medium text-gray-700">{{ $key }}</span>
-                            <div class="flex items-center space-x-2">
+                            <div class="flex items-center space-x-2 rtl:space-x-reverse">
                                 <span class="text-sm text-gray-500">{{ $requirement['current'] }}</span>
                                 @if($requirement['status'] === 'ok')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">✓</span>
@@ -46,7 +47,7 @@
                     @foreach($permissions as $key => $permission)
                         <div class="flex justify-between items-center py-2">
                             <span class="text-sm font-medium text-gray-700">{{ $key }}</span>
-                            <div class="flex items-center space-x-2">
+                            <div class="flex items-center space-x-2 rtl:space-x-reverse">
                                 <span class="text-sm text-gray-500">{{ $permission['current'] }}</span>
                                 @if($permission['status'] === 'ok')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">✓</span>
@@ -65,7 +66,7 @@
                 <div class="px-6 py-4">
                     <div class="flex justify-between items-center py-2">
                         <span class="text-sm font-medium text-gray-700">Database</span>
-                        <div class="flex items-center space-x-2">
+                        <div class="flex items-center space-x-2 rtl:space-x-reverse">
                             <span class="text-sm text-gray-500">{{ $dbConnection['current'] }}</span>
                             @if($dbConnection['status'] === 'ok')
                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">✓</span>
@@ -116,7 +117,7 @@
                             <button type="submit" id="installBtn"
                                     class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50">
                                 <span id="installBtnText">Install ZenithaLMS</span>
-                                <span id="installSpinner" class="hidden ml-2">
+                                <span id="installSpinner" class="hidden ms-2">
                                     <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
                                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -166,7 +167,7 @@
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
                                 </svg>
                             </div>
-                            <div class="ml-3">
+                            <div class="ms-3">
                                 <h3 class="text-sm font-medium text-red-800">Cannot Install</h3>
                                 <div class="mt-2 text-sm text-red-700">
                                     <p>Please fix all required (red) system requirements before continuing. Optional extensions (yellow) can be ignored.</p>
@@ -202,7 +203,7 @@
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                                 </svg>
                             </div>
-                            <div class="ml-3">
+                            <div class="ms-3">
                                 <h3 class="text-sm font-medium text-green-800">Installation Complete!</h3>
                                 <div class="mt-2 text-sm text-green-700">
                                     <p>ZenithaLMS has been successfully installed.</p>
@@ -226,7 +227,7 @@
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
                                 </svg>
                             </div>
-                            <div class="ml-3">
+                            <div class="ms-3">
                                 <h3 class="text-sm font-medium text-red-800">Installation Failed</h3>
                                 <div class="mt-2 text-sm text-red-700">
                                     <p>${result.message}</p>
@@ -245,7 +246,7 @@
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
                             </svg>
                         </div>
-                        <div class="ml-3">
+                        <div class="ms-3">
                             <h3 class="text-sm font-medium text-red-800">Network Error</h3>
                             <div class="mt-2 text-sm text-red-700">
                                 <p>Unable to connect to the server. Please check your connection and try again.</p>

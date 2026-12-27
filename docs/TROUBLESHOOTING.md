@@ -545,7 +545,7 @@ php artisan tinker
    - Stack Overflow
 
 3. **Contact Support:**
-   - Email: support@zenithalms.test
+   - Issues: https://github.com/ahmadalbdour/ZenithaLMS/issues
    - Include error logs and steps to reproduce
 
 ---

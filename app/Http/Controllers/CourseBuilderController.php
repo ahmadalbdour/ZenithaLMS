@@ -16,7 +16,7 @@ class CourseBuilderController extends Controller
     {
         // Check if course builder v2 is enabled
         if (!FeatureFlagService::isEnabled('course_builder_v2', false)) {
-            return redirect()->route('courses.edit', $course);
+            return redirect()->route('zenithalms.courses.show', $course->slug);
         }
 
         // Load course content

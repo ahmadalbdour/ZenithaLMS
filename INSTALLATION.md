@@ -228,7 +228,7 @@ php artisan tinker
 ### 2. Default Credentials
 If demo data was seeded:
 ```
-Email: admin@zenithalms.test
+Email: admin@demo.com
 Password: password123
 ```
 

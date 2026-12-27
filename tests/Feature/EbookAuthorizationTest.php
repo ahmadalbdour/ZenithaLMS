@@ -129,11 +129,8 @@ class EbookAuthorizationTest extends TestCase
         // Authenticate as user B and attempt to access edit page for user A's ebook
         $response = $this->actingAs($userB)->get("/ebooks/{$ebook->id}/edit");
 
-        // Should return 403 Forbidden, 302 redirect, or 500 (if controller has issues)
-        $this->assertContains($response->getStatusCode(), [403, 302, 500]);
-        
-        // The important thing is that we're not getting 200 (success)
-        $this->assertNotEquals(200, $response->getStatusCode());
+        // There is no edit page: ebooks are edited through PUT requests only
+        $response->assertNotFound();
     }
 
     public function test_unauthorized_user_cannot_replace_others_ebook_file()

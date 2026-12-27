@@ -57,6 +57,7 @@ class Wallet extends Model
 
         // Create transaction record
         $this->transactions()->create([
+            'user_id' => $this->user_id,
             'transaction_type' => 'credit',
             'amount' => $amount,
             'description' => $description ?? 'Wallet credit',
@@ -83,6 +84,7 @@ class Wallet extends Model
 
         // Create transaction record
         $this->transactions()->create([
+            'user_id' => $this->user_id,
             'transaction_type' => 'debit',
             'amount' => $amount,
             'description' => $description ?? 'Wallet debit',

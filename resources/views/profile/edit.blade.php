@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit Profile - ZenithaLMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-50" x-data="profileManager()">
@@ -19,7 +18,7 @@
                             ZenithaLMS
                         </a>
                     </div>
-                    <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-4 rtl:space-x-reverse">
                         <a href="{{ route('profile.user') }}" class="text-gray-600 hover:text-gray-900">View Profile</a>
                         <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a>
                     </div>
@@ -29,14 +28,14 @@
 
         <!-- Success/Error Messages -->
         @if(session('status'))
-            <div class="bg-green-50 border-l-4 border-green-400 p-4 mb-4">
+            <div class="bg-green-50 border-s-4 border-green-400 p-4 mb-4">
                 <div class="flex">
                     <div class="flex-shrink-0">
                         <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                         </svg>
                     </div>
-                    <div class="ml-3">
+                    <div class="ms-3">
                         <p class="text-sm text-green-700">{{ session('status') }}</p>
                     </div>
                 </div>
@@ -60,17 +59,17 @@
                     <div class="px-6 py-6 border-b border-gray-200">
                         <div class="bg-gray-50 rounded-lg p-6">
                             <h2 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-                                <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 me-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                                 </svg>
                                 Profile Picture
                             </h2>
-                            <div class="flex items-start space-x-8">
+                            <div class="flex items-start space-x-8 rtl:space-x-reverse">
                                 <div class="flex-shrink-0">
                                     <div class="relative">
                                         @if(auth()->user()->avatar)
                                             <img id="avatar-preview" 
-                                                 src="{{ Storage::url(auth()->user()->avatar) }}" 
+                                                 src="{{ auth()->user()->avatar_url }}" 
                                                  alt="Profile Picture" 
                                                  class="h-32 w-32 rounded-full object-cover border-4 border-white shadow-lg">
                                         @else
@@ -81,7 +80,7 @@
                                                 </span>
                                             </div>
                                         @endif
-                                        <div class="absolute bottom-0 right-0 bg-green-500 border-2 border-white rounded-full p-1">
+                                        <div class="absolute bottom-0 end-0 bg-green-500 border-2 border-white rounded-full p-1">
                                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
                                             </svg>
@@ -104,7 +103,7 @@
                                                 class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium">
                                             Choose File
                                         </button>
-                                        <span class="ml-3 text-sm text-gray-500" id="file-name">No file chosen</span>
+                                        <span class="ms-3 text-sm text-gray-500" id="file-name">No file chosen</span>
                                     </div>
                                     <p class="mt-3 text-sm text-gray-500">
                                         <strong>Supported formats:</strong> JPEG, PNG, or WebP. <strong>Maximum file size:</strong> 2MB.
@@ -122,7 +121,7 @@
                     <!-- Basic Information Section -->
                     <div class="px-6 py-6 border-b border-gray-200">
                         <h2 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-                            <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 me-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                             </svg>
                             Basic Information
@@ -238,7 +237,7 @@
                     <!-- Address Information Section -->
                     <div class="px-6 py-6 border-b border-gray-200">
                         <h2 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-                            <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 me-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0l4.244 4.243c.39.39.902.586 1.414.586l4.243-4.243a8 8 0 0111.314 0z"></path>
                             </svg>
                             Address Information
@@ -313,7 +312,7 @@
                     <!-- Social Media Section -->
                     <div class="px-6 py-6 border-b border-gray-200">
                         <h2 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-                            <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 me-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 005.656 5.656l1.102-1.101m-.758 4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
                             </svg>
                             Social Media Profiles
@@ -409,12 +408,12 @@
                     <!-- Password Change Section -->
                     <div class="px-6 py-6">
                         <h2 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
-                            <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 me-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
                             </svg>
                             Change Password
                         </h2>
-                        <p class="text-sm text-gray-600 mb-6 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+                        <p class="text-sm text-gray-600 mb-6 bg-blue-50 p-4 rounded-lg border-s-4 border-blue-400">
                             <strong>Security Note:</strong> Leave these fields empty if you don't want to change your password.
                         </p>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -462,7 +461,7 @@
 
                     <!-- Action Buttons -->
                     <div class="px-6 py-6 bg-gray-50">
-                        <div class="flex justify-end space-x-4">
+                        <div class="flex justify-end space-x-4 rtl:space-x-reverse">
                             <a href="{{ route('profile.user') }}" 
                                class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors font-medium">
                                 Cancel
@@ -471,13 +470,13 @@
                                     :disabled="isSubmitting"
                                     class="px-6 py-3 border border-transparent rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium">
                                 <span x-show="!isSubmitting" class="flex items-center">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                     </svg>
                                     Save Changes
                                 </span>
                                 <span x-show="isSubmitting" class="flex items-center">
-                                    <svg class="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <svg class="animate-spin h-4 w-4 me-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-0V4C18 2 16 0 14 0H6C4 0 2 2 2 4v8a8 8 0 0016 0z"></path>
                                     </svg>

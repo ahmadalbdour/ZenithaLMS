@@ -1,5 +1,6 @@
-# Keep central database for initial setup
-!database.sqlite
+# Local databases are never committed
+*.sqlite
+*.sqlite-journal
 
 # Exclude tenant databases
 tenant*

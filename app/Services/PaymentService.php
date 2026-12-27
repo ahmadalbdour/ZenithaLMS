@@ -119,8 +119,10 @@ class PaymentService
         // Create enrollment
         $user->enrollments()->create([
             'course_id' => $course->id,
+            'organization_id' => $course->organization_id,
             'status' => 'active',
             'progress_percentage' => 0,
+            'enrolled_at' => now(),
         ]);
 
         return [
@@ -267,6 +269,7 @@ class PaymentService
      */
     private function simulatePaymentProcessing(Payment $payment): void
     {
+        \App\Support\PaymentSimulation::ensureAllowed();
         // Simulate payment processing (90% success rate)
         $success = rand(1, 100) > 10;
 

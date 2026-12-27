@@ -47,7 +47,7 @@ class SearchAPIController extends Controller
                     'slug' => $course->slug,
                     'price' => $course->price,
                     'thumbnail' => $course->thumbnail,
-                    'url' => route('courses.show', $course->slug)
+                    'url' => route('zenithalms.courses.show', $course->slug)
                 ];
             }
             $totalResults += $courses->count();
@@ -70,7 +70,7 @@ class SearchAPIController extends Controller
                     'author' => $ebook->author,
                     'price' => $ebook->price,
                     'thumbnail' => $ebook->cover_image,
-                    'url' => route('ebooks.show', $ebook->id)
+                    'url' => route('zenithalms.ebooks.show', $ebook->slug)
                 ];
             }
             $totalResults += $ebooks->count();
@@ -91,7 +91,7 @@ class SearchAPIController extends Controller
                     'description' => $quiz->description,
                     'duration_minutes' => $quiz->duration_minutes,
                     'questions_count' => $quiz->questions_count,
-                    'url' => route('quizzes.show', $quiz->id)
+                    'url' => url('/api/v1/quizzes/'.$quiz->id)
                 ];
             }
             $totalResults += $quizzes->count();
@@ -111,7 +111,7 @@ class SearchAPIController extends Controller
                     'description' => $forum->content,
                     'user_id' => $forum->user_id,
                     'created_at' => $forum->created_at,
-                    'url' => route('forums.show', $forum->id)
+                    'url' => url('/api/v1/forums/'.$forum->id)
                 ];
             }
             $totalResults += $forums->count();

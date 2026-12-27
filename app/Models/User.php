@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasApiTokens;
@@ -72,6 +72,11 @@ class User extends Authenticatable
     }
 
     // Relationships
+    public function notifications()
+    {
+        return $this->morphMany(Notification::class, 'notifiable')->latest();
+    }
+
     public function roles()
     {
         return $this->belongsToMany(Role::class, 'user_roles');
@@ -100,6 +105,11 @@ class User extends Authenticatable
     public function department()
     {
         return $this->belongsTo(Department::class);
+    }
+
+    public function courses()
+    {
+        return $this->instructorCourses();
     }
 
     public function instructorCourses()
@@ -156,20 +166,25 @@ class User extends Authenticatable
         return $this->hasOne(Wallet::class);
     }
 
+    /**
+     * All role slugs of this user: the main role (role_id) plus any extra
+     * roles in user_roles. Queried fresh, so a role change applies at once.
+     */
+    public function roleSlugs(): \Illuminate\Support\Collection
+    {
+        return Role::query()
+            ->where(fn ($query) => $query
+                ->whereKey($this->role_id)
+                ->orWhereIn('id', $this->roles()->select('roles.id')))
+            ->pluck('slug');
+    }
+
     // Role methods
     public function hasRole($role)
     {
-        if (is_string($role)) {
-            // Use direct database query to avoid relationship issues
-            $userRole = \App\Models\Role::find($this->role_id);
-            return $userRole && $userRole->slug === $role;
-        }
-        if (is_object($role)) {
-            // Use direct database query to avoid relationship issues
-            $userRole = \App\Models\Role::find($this->role_id);
-            return $userRole && $userRole->id === $role->id;
-        }
-        return false;
+        $slug = is_object($role) ? $role->slug : $role;
+
+        return is_string($slug) && $this->roleSlugs()->contains($slug);
     }
 
     public function isAdmin()
@@ -190,7 +205,7 @@ class User extends Authenticatable
     public function hasAnyRole(...$roles)
     {
         $roles = collect($roles)->flatten();
-        return $this->roles()->whereIn('slug', $roles)->exists();
+        return $this->roleSlugs()->intersect($roles)->isNotEmpty();
     }
 
     public function hasAllRoles($roles)
@@ -217,7 +232,7 @@ class User extends Authenticatable
 
     public function getPermissionsViaRoles()
     {
-        return $this->roles()->with('permissions')->get()
+        return Role::with('permissions')->whereIn('slug', $this->roleSlugs())->get()
             ->pluck('permissions')->flatten()->unique('id');
     }
 
@@ -250,7 +265,11 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute()
     {
-        return $this->avatar ?: 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&color=7F9CF5&background=EBF8FF';
+        if ($this->avatar && preg_match('#^https?://#i', $this->avatar)) {
+            return $this->avatar;
+        }
+
+        return app(\App\Services\MediaService::class)->publicUrl($this->avatar, '/images/default-avatar.png');
     }
 
     public function isOnline()

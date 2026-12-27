@@ -2,33 +2,55 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Str;
 
-class Notification extends Model
+/**
+ * In-app notification, stored in Laravel's standard notifications table.
+ * title, message, channel, notification_data and ai_priority live in the
+ * JSON "data" column; user_id maps to the notifiable user.
+ */
+class Notification extends DatabaseNotification
 {
-    use SoftDeletes;
+    private const DATA_FIELDS = ['title', 'message', 'channel', 'notification_data', 'ai_priority', 'sent_at'];
 
-    protected $fillable = [
-        'user_id',
-        'title',
-        'message',
-        'type',
-        'channel',
-        'is_read',
-        'notification_data',
-        'ai_priority',
-        'sent_at',
-        'read_at',
-    ];
+    protected static function booted(): void
+    {
+        static::creating(function (self $notification) {
+            $notification->id ??= (string) Str::uuid();
+            $notification->data ??= [];
+        });
+    }
 
-    protected $casts = [
-        'is_read' => 'boolean',
-        'notification_data' => 'array',
-        'ai_priority' => 'array',
-        'sent_at' => 'datetime',
-        'read_at' => 'datetime',
-    ];
+    public function setAttribute($key, $value)
+    {
+        if (in_array($key, self::DATA_FIELDS, true)) {
+            return parent::setAttribute('data', array_merge($this->data ?? [], [$key => $value]));
+        }
+        if ($key === 'user_id') {
+            parent::setAttribute('notifiable_type', (new User)->getMorphClass());
+
+            return parent::setAttribute('notifiable_id', $value);
+        }
+        if ($key === 'is_read') {
+            return parent::setAttribute('read_at', $value ? ($this->read_at ?? now()) : null);
+        }
+
+        return parent::setAttribute($key, $value);
+    }
+
+    public function getAttribute($key)
+    {
+        if (in_array($key, self::DATA_FIELDS, true)) {
+            return ($this->data ?? [])[$key] ?? null;
+        }
+
+        return match ($key) {
+            'user_id' => parent::getAttribute('notifiable_id'),
+            'is_read' => parent::getAttribute('read_at') !== null,
+            default => parent::getAttribute($key),
+        };
+    }
 
     /**
      * ZenithaLMS: Notification Types
@@ -53,7 +75,7 @@ class Notification extends Model
      */
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'notifiable_id');
     }
 
     /**
@@ -61,12 +83,12 @@ class Notification extends Model
      */
     public function scopeUnread($query)
     {
-        return $query->where('is_read', false);
+        return $query->whereNull('read_at');
     }
 
     public function scopeRead($query)
     {
-        return $query->where('is_read', true);
+        return $query->whereNotNull('read_at');
     }
 
     public function scopeByType($query, $type)
@@ -76,12 +98,12 @@ class Notification extends Model
 
     public function scopeByChannel($query, $channel)
     {
-        return $query->where('channel', $channel);
+        return $query->where('data->channel', $channel);
     }
 
     public function scopeHighPriority($query)
     {
-        return $query->where('ai_priority.priority_level', 'high');
+        return $query->where('data->ai_priority->priority_level', 'high');
     }
 
     public function scopeRecent($query, $hours = 24)
@@ -92,20 +114,6 @@ class Notification extends Model
     /**
      * ZenithaLMS: Methods
      */
-    public function markAsRead()
-    {
-        $this->is_read = true;
-        $this->read_at = now();
-        $this->save();
-    }
-
-    public function markAsUnread()
-    {
-        $this->is_read = false;
-        $this->read_at = null;
-        $this->save();
-    }
-
     public function getFormattedMessageAttribute()
     {
         // ZenithaLMS: Parse message with variables

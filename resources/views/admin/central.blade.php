@@ -78,10 +78,6 @@
                     <span class="material-icons-round text-neutral-600">article</span>
                     <span class="text-sm font-medium text-neutral-900">View Blog</span>
                 </a>
-                <a href="/ai/assistant" class="flex items-center gap-3 p-3 bg-neutral-50 rounded-lg hover:bg-neutral-100 transition-colors">
-                    <span class="material-icons-round text-neutral-600">smart_toy</span>
-                    <span class="text-sm font-medium text-neutral-900">AI Assistant</span>
-                </a>
             </div>
         </div>
     </div>

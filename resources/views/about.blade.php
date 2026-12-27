@@ -1,41 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr' }}">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>About - ZenithaLMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.head', ['title' => 'About - ZenithaLMS', 'description' => 'What ZenithaLMS is and who it is for.'])
 </head>
 <body class="bg-gray-50">
     <!-- Navigation -->
-    <nav class="bg-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 flex items-center">
-                        <div class="w-8 h-8 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg mr-3"></div>
-                        <a href="{{ route('home') }}" class="text-2xl font-bold text-gray-900">ZenithaLMS</a>
-                    </div>
-                    <div class="hidden md:flex md:ml-10 md:space-x-8">
-                        <a href="{{ route('home') }}" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Home</a>
-                        <a href="{{ route('features') }}" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Features</a>
-                        <a href="{{ route('pricing') }}" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Pricing</a>
-                        <a href="{{ route('about') }}" class="text-gray-900 hover:text-blue-600 px-3 py-2 text-sm font-medium">About</a>
-                        <a href="{{ route('contact') }}" class="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Contact</a>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-4">
-                    @guest
-                        <a href="{{ route('login') }}" class="text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium">Sign In</a>
-                        <a href="{{ route('register') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Get Started</a>
-                    @else
-                        <a href="{{ route('dashboard') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Dashboard</a>
-                    @endguest
-                </div>
-            </div>
-        </div>
-    </nav>
+    @include('partials.nav')
 
     <!-- Hero Section -->
     <section class="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-20">
@@ -60,9 +30,8 @@
 
                 <h2 class="text-3xl font-bold text-gray-900 mb-6">Our Story</h2>
                 <p class="text-gray-600 mb-8">
-                    Founded in 2024, ZenithaLMS emerged from a passion for revolutionizing education technology. 
-                    Our team of educators, developers, and designers came together with a shared vision: to create a learning 
-                    management system that truly meets the needs of modern educational institutions.
+                    ZenithaLMS is an open-source learning management system built with Laravel. It brings courses, lessons,
+                    ebooks, live classes and student progress together in one place that you can host yourself.
                 </p>
 
                 <h2 class="text-3xl font-bold text-gray-900 mb-6">Our Values</h2>
@@ -100,12 +69,6 @@
     </section>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 text-gray-300 py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center">
-                <p>&copy; {{ date('Y') }} ZenithaLMS. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
+    @include('partials.footer')
 </body>
 </html>

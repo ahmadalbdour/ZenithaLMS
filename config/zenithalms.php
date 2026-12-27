@@ -21,7 +21,14 @@ return [
         'timeout' => env('OPENAI_TIMEOUT', 30),
     ],
     
+    'contact' => [
+        'email' => env('CONTACT_EMAIL'),
+        'whatsapp' => env('WHATSAPP_NUMBER'), // international format; empty hides the button
+    ],
+
     'payment' => [
+        // Demo only: pretend that external payments succeed. Keep off on a live site.
+        'simulate' => env('PAYMENTS_SIMULATE', false),
         'default_currency' => env('DEFAULT_CURRENCY', 'USD'),
         'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
         'auto_refund_days' => env('AUTO_REFUND_DAYS', 7),

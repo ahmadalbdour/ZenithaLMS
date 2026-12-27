@@ -10,6 +10,9 @@ abstract class TestCase extends BaseTestCase
 {
     use CreatesApplication;
 
+    /** @var array<string, string> template file => database file */
+    private static array $databaseTemplates = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -42,6 +45,19 @@ abstract class TestCase extends BaseTestCase
             touch($tenantDbPath);
         }
 
+        // Migrating takes seconds, so do it once per process and give every
+        // test a fresh copy of the migrated, seeded databases.
+        if (self::$databaseTemplates) {
+            foreach (self::$databaseTemplates as $template => $path) {
+                if (! copy($template, $path)) {
+                    throw new \RuntimeException("Could not reset test database {$path}");
+                }
+            }
+            $this->beginDatabaseTransaction();
+
+            return;
+        }
+
         // Run central migrations first
         $this->artisan('migrate:fresh', [
             '--database' => 'central',
@@ -52,12 +68,17 @@ abstract class TestCase extends BaseTestCase
         // Run tenant migrations on default connection (sqlite)
         $this->artisan('migrate:fresh', [
             '--database' => 'sqlite',
-            '--path' => 'database/migrations/tenant',
+            '--path' => 'database/migrations',
             '--realpath' => false,
         ]);
 
         // Seed roles and permissions
         $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\TestRolesSeeder']);
+
+        foreach ([$centralDbPath, $tenantDbPath] as $path) {
+            copy($path, $path.'.template');
+            self::$databaseTemplates[$path.'.template'] = $path;
+        }
 
         $this->beginDatabaseTransaction();
     }

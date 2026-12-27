@@ -222,9 +222,8 @@ class InstallerTest extends TestCase
         $response = $this->get('/install');
         $response->assertRedirect('/login');
 
-        // Normal routes should work (though may redirect to login)
-        $response = $this->get('/');
-        $response->assertRedirect('/login'); // Should redirect to login for guest
+        // The public home page works for guests once installed
+        $this->get('/')->assertOk();
     }
 
     public function test_checks_database_connection(): void

@@ -32,14 +32,10 @@
                 </div>
 
                 <!-- Stats -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="grid grid-cols-3 gap-4 mb-8">
                     <div class="text-center">
                         <div class="text-2xl font-bold">{{ $course->enrollments_count ?? 0 }}</div>
                         <div class="text-sm text-primary-200">Students</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-bold">0.0</div>
-                        <div class="text-sm text-primary-200">Rating</div>
                     </div>
                     <div class="text-center">
                         <div class="text-2xl font-bold">{{ $course->duration_minutes ? round($course->duration_minutes / 60) : 0 }}h</div>
@@ -60,7 +56,7 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="font-semibold text-lg break-words">{{ $course->instructor->name }}</div>
-                            <div class="text-primary-200">Expert Instructor</div>
+                            <div class="text-primary-200">Instructor</div>
                         </div>
                     </div>
                 </div>
@@ -83,13 +79,6 @@
                             </div>
                         @endif
                         
-                        @if($course->preview_video)
-                            <button class="absolute inset-0 flex items-center justify-center bg-black/50 hover:bg-black/60 transition-colors">
-                                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center">
-                                    <span class="material-icons-round text-primary-600 text-2xl">play_arrow</span>
-                                </div>
-                            </button>
-                        @endif
                     </div>
 
                     <!-- Price and Enrollment -->
@@ -109,13 +98,12 @@
 
                         @if(auth()->check())
                             @if($isEnrolled)
-                                <button class="w-full px-6 py-3 bg-accent-green text-white rounded-xl font-semibold hover:bg-accent-green/90 transition-colors mb-3">
-                                    Continue Learning
-                                </button>
+                                <a href="{{ route('zenithalms.courses.learn', $course->slug) }}" class="w-full px-6 py-3 bg-accent-green text-white rounded-xl font-semibold hover:bg-accent-green/90 transition-colors mb-3" style="display:block;text-align:center">Continue Learning</a>
                             @else
-                                <button class="w-full px-6 py-3 bg-primary-500 text-white rounded-xl font-semibold hover:bg-primary-600 transition-colors mb-3">
-                                    Enroll Now
-                                </button>
+                                <form method="POST" action="{{ route('zenithalms.courses.enroll', $course->slug) }}">
+                                    @csrf
+                                    <button type="submit" class="w-full px-6 py-3 bg-primary-500 text-white rounded-xl font-semibold hover:bg-primary-600 transition-colors mb-3">Enroll Now</button>
+                                </form>
                             @endif
                         @else
                             <a href="{{ route('login') }}" class="block w-full px-6 py-3 bg-primary-500 text-white rounded-xl font-semibold hover:bg-primary-600 transition-colors mb-3 text-center break-words">
@@ -127,19 +115,11 @@
                         <div class="space-y-3">
                             <div class="flex items-center gap-3">
                                 <span class="material-icons-round text-primary-600 flex-shrink-0">check_circle</span>
-                                <span class="text-sm break-words">{{ $course->duration_minutes ? round($course->duration_minutes / 60) : 0 }} hours of content</span>
+                                <span class="text-sm text-neutral-700 break-words">{{ $course->duration_minutes ? round($course->duration_minutes / 60) : 0 }} hours of content</span>
                             </div>
                             <div class="flex items-center gap-3">
                                 <span class="material-icons-round text-primary-600 flex-shrink-0">check_circle</span>
-                                <span class="text-sm break-words">{{ $course->lessons_count ?? 0 }} lessons</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <span class="material-icons-round text-primary-600 flex-shrink-0">check_circle</span>
-                                <span class="text-sm break-words">Certificate of completion</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <span class="material-icons-round text-primary-600 flex-shrink-0">check_circle</span>
-                                <span class="text-sm break-words">Lifetime access</span>
+                                <span class="text-sm text-neutral-700 break-words">{{ $course->lessons_count ?? 0 }} lessons</span>
                             </div>
                         </div>
                     </div>
@@ -155,6 +135,7 @@
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-8 w-full">
             <!-- What You'll Learn -->
+            @if($course->what_you_will_learn)
             <section>
                 <h2 class="text-2xl font-bold text-neutral-900 mb-4 break-words">What You'll Learn</h2>
                 <div class="bg-white rounded-xl p-6 border border-neutral-200 w-full">
@@ -172,12 +153,11 @@
                             @else
                                 {!! nl2br(e($course->what_you_will_learn)) !!}
                             @endif
-                        @else
-                            <p class="text-neutral-600">Course learning outcomes will be available soon.</p>
                         @endif
                     </div>
                 </div>
             </section>
+            @endif
 
             <!-- Course Content -->
             <section>
@@ -205,7 +185,7 @@
                     @else
                         <div class="p-6 text-center text-neutral-500">
                             <span class="material-icons-round text-4xl mb-2">video_library</span>
-                            <p>Course content will be available soon.</p>
+                            <p>No lessons have been published in this course yet.</p>
                         </div>
                     @endif
                 </div>
@@ -261,7 +241,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-neutral-600">Language</span>
-                        <span class="font-medium">English</span>
+                        <span class="font-medium">{{ strtoupper($course->language ?? 'en') }}</span>
                     </div>
                 </div>
             </div>
@@ -287,18 +267,6 @@
             </div>
             @endif
 
-            <!-- Share -->
-            <div class="bg-white rounded-xl p-6 border border-neutral-200 w-full">
-                <h3 class="text-lg font-semibold mb-4 break-words">Share This Course</h3>
-                <div class="flex gap-2">
-                    <button class="flex-1 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors text-sm">
-                        <span class="material-icons-round text-sm">share</span>
-                    </button>
-                    <button class="flex-1 px-4 py-2 bg-neutral-100 text-neutral-700 rounded-lg hover:bg-neutral-200 transition-colors text-sm">
-                        <span class="material-icons-round text-sm">favorite_border</span>
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 </div>

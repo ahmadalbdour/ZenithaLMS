@@ -165,15 +165,7 @@ if (!function_exists('zenithalms_get_user_avatar')) {
      * Get user avatar URL
      */
     function zenithalms_get_user_avatar($user, $size = 40) {
-        if ($user->avatar) {
-            return asset('storage/avatars/' . $user->avatar);
-        }
-        
-        // Generate avatar from user's name
-        $name = $user->name ?? 'User';
-        $initials = strtoupper(substr($name, 0, 2));
-        
-        return "https://ui-avatars.com/api/?name=" . urlencode($name) . "&color=7F9CFB&background=EBF4FF&size=" . $size;
+        return $user->avatar_url;
     }
 }
 

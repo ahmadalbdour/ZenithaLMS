@@ -76,7 +76,7 @@ class ZenithaLmsBlogController extends Controller
      */
     public function show($slug)
     {
-        $blog = Blog::with(['user', 'category', 'tags', 'comments.user'])
+        $blog = Blog::with(['user', 'category', 'tags'])
             ->where('slug', $slug)
             ->published()
             ->firstOrFail();
@@ -252,7 +252,7 @@ class ZenithaLmsBlogController extends Controller
 
         $blog->delete();
 
-        return redirect()->route('zenithalms.blog.my-blogs')
+        return redirect()->route('zenithalms.blog.index')
             ->with('success', 'Blog post deleted successfully!');
     }
 
@@ -354,7 +354,7 @@ class ZenithaLmsBlogController extends Controller
     {
         $this->authorize('manage_blogs');
         
-        $blog = Blog::with(['user', 'category', 'tags', 'comments.user'])
+        $blog = Blog::with(['user', 'category', 'tags'])
             ->findOrFail($id);
 
         return view('zenithalms.blog.admin.show', compact('blog'));
@@ -416,7 +416,7 @@ class ZenithaLmsBlogController extends Controller
             $blog->generateAiSummary();
         }
 
-        return redirect()->route('zenithalms.blog.admin.show', $blog->id)
+        return redirect()->route('zenithalms.blog.index')
             ->with('success', 'Blog post updated successfully!');
     }
 
@@ -433,7 +433,7 @@ class ZenithaLmsBlogController extends Controller
 
         $blog->delete();
 
-        return redirect()->route('zenithalms.blog.admin.index')
+        return redirect()->route('zenithalms.blog.index')
             ->with('success', 'Blog post deleted successfully!');
     }
 }

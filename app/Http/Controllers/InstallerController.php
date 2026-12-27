@@ -582,17 +582,22 @@ class InstallerController extends Controller
      */
     private function updateEnvironmentFile(string $key, string $value): void
     {
-        $envFile = base_path('.env');
+        // Tests must never rewrite the developer's real .env file
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
+        $envFile = app()->environmentFilePath();
         
         if (File::exists($envFile)) {
             $content = File::get($envFile);
             
             // Escape the value for proper .env formatting
-            $escapedValue = '"' . str_replace('"', '""', $value) . '"';
+            $escapedValue = '"' . addcslashes($value, '"\\$') . '"';
             
             // Update or add the key
-            if (str_contains($content, $key . '=')) {
-                $content = preg_replace("/^{$key}=.*/m", "{$key}={$escapedValue}", $content);
+            if (preg_match("/^{$key}=/m", $content)) {
+                $content = preg_replace_callback("/^{$key}=.*/m", fn () => "{$key}={$escapedValue}", $content);
             } else {
                 $content .= "\n{$key}={$escapedValue}";
             }

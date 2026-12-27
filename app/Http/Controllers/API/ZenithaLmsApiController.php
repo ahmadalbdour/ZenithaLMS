@@ -679,9 +679,9 @@ class ZenithaLmsApiController extends Controller
         // Filter by status
         if ($request->filled('status')) {
             if ($request->status === 'unread') {
-                $query->where('is_read', false);
+                $query->whereNull('read_at');
             } elseif ($request->status === 'read') {
-                $query->where('is_read', true);
+                $query->whereNotNull('read_at');
             }
         }
         
@@ -746,8 +746,7 @@ class ZenithaLmsApiController extends Controller
     {
         $user = Auth::user();
         
-        $user->notifications()->where('is_read', false)->update([
-            'is_read' => true,
+        $user->notifications()->whereNull('read_at')->update([
             'read_at' => now(),
         ]);
         

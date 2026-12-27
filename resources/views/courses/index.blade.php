@@ -16,127 +16,35 @@
 </div>
 
 <!-- Search and Filters -->
-<div class="bg-white border-b sticky top-16 z-40 shadow-sm">
+<div class="bg-white border-b shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <form method="GET" action="{{ route('zenithalms.courses.index') }}" class="space-y-4">
-            <!-- Mobile: Stack vertically -->
-            <div class="flex flex-col space-y-3 lg:hidden w-full">
-                <!-- Search Input -->
-                <div class="relative w-full">
-                    <input type="text"
-                           name="search"
-                           value="{{ request()->get('search') }}"
-                           placeholder="Search courses..."
-                           class="w-full pl-10 pr-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500 break-words">
-                    <span class="material-icons-round absolute left-3 top-2.5 text-neutral-400">search</span>
-                </div>
-
-                <!-- Filter Dropdowns -->
-                <div class="grid grid-cols-2 gap-2 w-full">
-                    <select name="category" class="px-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500 text-sm w-full">
-                        <option value="">All Categories</option>
-                        @foreach($categories as $category)
-                            <option value="{{ $category->slug }}" {{ request()->get('category') == $category->slug ? 'selected' : '' }}>
-                                {{ $category->name }}
-                            </option>
-                        @endforeach
-                    </select>
-
-                    <select name="level" class="px-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500 text-sm w-full">
-                        <option value="">All Levels</option>
-                        <option value="beginner" {{ request()->get('level') == 'beginner' ? 'selected' : '' }}>Beginner</option>
-                        <option value="intermediate" {{ request()->get('level') == 'intermediate' ? 'selected' : '' }}>Intermediate</option>
-                        <option value="advanced" {{ request()->get('level') == 'advanced' ? 'selected' : '' }}>Advanced</option>
-                        <option value="expert" {{ request()->get('level') == 'expert' ? 'selected' : '' }}>Expert</option>
-                    </select>
-
-                    <select name="price_type" class="px-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500 text-sm w-full">
-                        <option value="">All Prices</option>
-                        <option value="free" {{ request()->get('price_type') == 'free' ? 'selected' : '' }}>Free</option>
-                        <option value="paid" {{ request()->get('price_type') == 'paid' ? 'selected' : '' }}>Paid</option>
-                    </select>
-
-                    <select name="sort" class="px-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500 text-sm w-full">
-                        <option value="">Sort By</option>
-                        <option value="newest" {{ request()->get('sort') == 'newest' ? 'selected' : '' }}>Newest First</option>
-                        <option value="price_asc" {{ request()->get('sort') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
-                        <option value="price_desc" {{ request()->get('sort') == 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
-                        <option value="featured" {{ request()->get('sort') == 'featured' ? 'selected' : '' }}>Featured</option>
-                    </select>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex space-x-2 w-full">
-                    <button type="submit" class="flex-1 px-6 py-2 bg-primary-500 text-white rounded-xl font-semibold hover:bg-primary-600 transition-colors">
-                        Apply Filters
-                    </button>
-                    <a href="{{ route('zenithalms.courses.index') }}"
-                       class="flex-1 px-6 py-2 border border-neutral-300 text-neutral-700 rounded-xl font-semibold hover:bg-neutral-50 transition-colors text-center">
-                        Clear
-                    </a>
-                </div>
-            </div>
-
-            <!-- Desktop: Multi-row layout -->
-            <div class="hidden lg:flex lg:flex-col lg:space-y-4 w-full">
-                <!-- First Row: Search + Main Filters -->
-                <div class="flex flex-wrap items-center gap-4 w-full">
-                    <!-- Search -->
-                    <div class="flex-1 min-w-64">
-                        <div class="relative">
-                            <input type="text"
-                                   name="search"
-                                   value="{{ request()->get('search') }}"
-                                   placeholder="Search courses..."
-                                   class="w-full pl-10 pr-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500 break-words">
-                            <span class="material-icons-round absolute left-3 top-2.5 text-neutral-400">search</span>
-                        </div>
-                    </div>
-
-                    <!-- Category & Level -->
-                    <select name="category" class="px-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500">
-                        <option value="">All Categories</option>
-                        @foreach($categories as $category)
-                            <option value="{{ $category->slug }}" {{ request()->get('category') == $category->slug ? 'selected' : '' }}>
-                                {{ $category->name }}
-                            </option>
-                        @endforeach
-                    </select>
-
-                    <select name="level" class="px-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500">
-                        <option value="">All Levels</option>
-                        <option value="beginner" {{ request()->get('level') == 'beginner' ? 'selected' : '' }}>Beginner</option>
-                        <option value="intermediate" {{ request()->get('level') == 'intermediate' ? 'selected' : '' }}>Intermediate</option>
-                        <option value="advanced" {{ request()->get('level') == 'advanced' ? 'selected' : '' }}>Advanced</option>
-                        <option value="expert" {{ request()->get('level') == 'expert' ? 'selected' : '' }}>Expert</option>
-                    </select>
-
-                    <select name="price_type" class="px-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500">
-                        <option value="">All Prices</option>
-                        <option value="free" {{ request()->get('price_type') == 'free' ? 'selected' : '' }}>Free</option>
-                        <option value="paid" {{ request()->get('price_type') == 'paid' ? 'selected' : '' }}>Paid</option>
-                    </select>
-
-                    <select name="sort" class="px-4 py-2 border border-neutral-300 rounded-xl focus:outline-none focus:border-primary-500">
-                        <option value="">Sort By</option>
-                        <option value="newest" {{ request()->get('sort') == 'newest' ? 'selected' : '' }}>Newest First</option>
-                        <option value="price_asc" {{ request()->get('sort') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
-                        <option value="price_desc" {{ request()->get('sort') == 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
-                        <option value="featured" {{ request()->get('sort') == 'featured' ? 'selected' : '' }}>Featured</option>
-                    </select>
-
-                    <!-- Action Buttons -->
-                    <div class="flex gap-2">
-                        <button type="submit" class="px-6 py-2 bg-primary-500 text-white rounded-xl font-semibold hover:bg-primary-600 transition-colors">
-                            Apply Filters
-                        </button>
-                        <a href="{{ route('zenithalms.courses.index') }}"
-                           class="px-6 py-2 border border-neutral-300 text-neutral-700 rounded-xl font-semibold hover:bg-neutral-50 transition-colors">
-                            Clear
-                        </a>
-                    </div>
-                </div>
-            </div>
+        <form method="GET" action="{{ route('zenithalms.courses.index') }}" class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+            <input type="search" name="search" value="{{ request('search') }}" aria-label="Search courses" placeholder="Search courses" class="col-span-2 lg:col-span-1 rounded-xl border-neutral-300 text-sm min-w-0">
+            <select name="category" aria-label="All categories" class="rounded-xl border-neutral-300 text-sm min-w-0">
+                <option value="">All categories</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->name }}</option>
+                @endforeach
+            </select>
+            <select name="level" aria-label="All levels" class="rounded-xl border-neutral-300 text-sm min-w-0">
+                <option value="">All levels</option>
+                <option value="beginner" @selected(request('level') === 'beginner')>Beginner</option>
+                <option value="intermediate" @selected(request('level') === 'intermediate')>Intermediate</option>
+                <option value="advanced" @selected(request('level') === 'advanced')>Advanced</option>
+                <option value="expert" @selected(request('level') === 'expert')>Expert</option>
+            </select>
+            <select name="price_type" aria-label="All prices" class="rounded-xl border-neutral-300 text-sm min-w-0">
+                <option value="">All prices</option>
+                <option value="free" @selected(request('price_type') === 'free')>Free</option>
+                <option value="paid" @selected(request('price_type') === 'paid')>Paid</option>
+            </select>
+            <select name="sort" aria-label="Newest first" class="rounded-xl border-neutral-300 text-sm min-w-0">
+                <option value="">Newest first</option>
+                <option value="price_asc" @selected(request('sort') === 'price_asc')>Price: low to high</option>
+                <option value="price_desc" @selected(request('sort') === 'price_desc')>Price: high to low</option>
+                <option value="featured" @selected(request('sort') === 'featured')>Featured</option>
+            </select>
+            <button type="submit" class="col-span-2 lg:col-span-1 px-4 py-2 rounded-xl bg-primary-500 text-white font-semibold hover:bg-primary-600">Search</button>
         </form>
     </div>
 </div>
@@ -162,7 +70,7 @@
                              onerror="this.src='{{ asset('images/course-placeholder.png') }}'">
 
                         <!-- Badges -->
-                        <div class="absolute top-3 left-3 flex gap-2">
+                        <div class="absolute top-3 start-3 flex gap-2">
                             @if($course->is_featured ?? false)
                                 <span class="px-2 py-1 bg-accent-yellow text-white text-xs font-bold rounded-full">
                                     FEATURED
@@ -176,7 +84,7 @@
                         </div>
 
                         <!-- Price -->
-                        <div class="absolute bottom-3 right-3">
+                        <div class="absolute bottom-3 end-3">
                             @if($course->is_free)
                                 <span class="px-3 py-1 bg-accent-green text-white text-sm font-bold rounded-full">
                                     Free
